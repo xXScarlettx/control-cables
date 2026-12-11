@@ -172,7 +172,12 @@ button.li{font:inherit;width:100%;text-align:left;justify-content:flex-start;whi
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const okUrl=u=>typeof u==='string'&&/^(\/_blob\/|data:image\/|blob:|https:\/\/)/.test(u)?u:'';
+const PUB='/storage/v1/object/public/fotos/',FIRM={},LOC={};
+const okUrl=u=>{if(!(typeof u==='string'&&/^(\/_blob\/|data:image\/|blob:|https:\/\/)/.test(u)))return '';if(u.includes(PUB))return FIRM[u]||LOC[u]||'';return u};
+let firmando=false;
+async function firmar(){if(!sb||rol!=='encargado'||portal||firmando)return;const us=new Set();(function w(o){if(typeof o==='string'){if(o.includes(PUB)&&!FIRM[o])us.add(o)}else if(o&&typeof o==='object')for(const k in o)w(o[k])})([S.maq,S.pre]);
+  if(!us.size)return;firmando=true;try{const L=[...us],paths=L.map(u=>decodeURIComponent(u.split(PUB)[1].split('?')[0]));for(let i=0;i<paths.length;i+=100){const r=await sb.storage.from('fotos').createSignedUrls(paths.slice(i,i+100),6*3600);if(r.error)throw r.error;r.data.forEach((d,k)=>{if(d&&d.signedUrl)FIRM[L[i+k]]=d.signedUrl})}}catch(e){console.warn('firmar',e)}firmando=false;render()}
+setInterval(()=>{for(const k in FIRM)delete FIRM[k];firmar()},5*3600*1000);
 const okAv=u=>typeof u==='string'&&/^(\/|data:image\/|https:\/\/)/.test(u)?u:'';
 const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 const POL_DEF='Devuelve el equipo completo hasta la fecha indicada. Cada cable se fotografía con su etiqueta al salir y al volver. Si falta un cable o viene dañado, el encargado lo registra como incidencia.';
@@ -313,8 +318,8 @@ function bloqueFotos(){
   const F=fotosDe();if(!F)return '';const{its,fotos}=F,n=its.filter(x=>fotos[x.code]).length,tot=its.length||1,etq=SS.kind==='reg'?'cables ingresados':'fotos ingresadas';
   return `<div class="stage" aria-live="polite">${etapa()}</div>
   <div class="prog"><b>${n} de ${its.length} ${etq}</b><span class="bar"><i style="width:${Math.round(n/tot*100)}%"></i></span></div>
-  <div class="chk6"><div class="ch6 hd"><span>${SS.kind==='reg'?'Cable':'Etiqueta'}</span><span>N°</span><span>Imagen</span><span>Ingreso</span></div>${its.map(x=>{const u=fotos[x.code]&&okUrl(fotos[x.code].url);
-    return `<button class="ch6 ${u?'ok':''}" data-a="obj" data-c="${esc(x.code)}" aria-label="${esc(x.nombre)}: ${u?'ingresado':'falta la foto'}"><span><b>${esc(x.nombre)}</b><small class="mono">${esc(x.code)}</small></span><span class="num">${x.n}</span><span class="th">${u?`<img src="${esc(u)}" alt="">`:''}</span><span class="box">${u?'✓':''}</span></button>`}).join('')}</div><p class="ley6"><span><i class="k">✓</i>Ingresado</span><span><i></i>Falta</span></p>`;
+  <div class="chk6"><div class="ch6 hd"><span>${SS.kind==='reg'?'Cable':'Etiqueta'}</span><span>N°</span><span>Imagen</span><span>Ingreso</span></div>${its.map(x=>{const h=!!fotos[x.code],u=h&&okUrl(fotos[x.code].url);
+    return `<button class="ch6 ${h?'ok':''}" data-a="obj" data-c="${esc(x.code)}" aria-label="${esc(x.nombre)}: ${h?'ingresado':'falta la foto'}"><span><b>${esc(x.nombre)}</b><small class="mono">${esc(x.code)}</small></span><span class="num">${x.n}</span><span class="th">${u?`<img src="${esc(u)}" alt="">`:''}</span><span class="box">${h?'✓':''}</span></button>`}).join('')}</div><p class="ley6"><span><i class="k">✓</i>Ingresado</span><span><i></i>Falta</span></p>`;
 }
 function pintarFotos(){const el=$(scopeFotos()+' .fotos');if(el)el.innerHTML=bloqueFotos()}
 function pintarEtapa(){const el=$(scopeFotos()+' .stage');if(el)el.innerHTML=etapa()}
@@ -494,7 +499,7 @@ function rEntrar(){
 function sConfirmar(){
   if(!SS||SS.kind!=='reg')return;const p=S.pre[SS.pid],m=p&&S.maq[p.maquina];if(!m)return;const cabs=m.cables||[],rg=p.regreso||{},falta=cabs.filter(c=>!rg[c.code]),cli=cliVista();
   abrir(`<div class="shh"><h2>${cli?'¿Confirmar envío?':'¿Ingresar estado?'}</h2>${X}</div><p class="sub">${falta.length?`Falta la foto de ${pl(falta.length,'cable','cables')}. Vuelve y escanéalos para poder ${cli?'enviar':'ingresar el estado'}.`:`Revisa las ${cabs.length} fotos deslizando hacia abajo. ${cli?'Al confirmar se le envía todo al encargado.':'Al ingresar el estado podrás revisarlo y dar el OK.'}`}</p>
-  <div class="cfl">${cabs.map((c,k)=>{const u=rg[c.code]&&okUrl(rg[c.code].url);return `<div class="cfi"><div class="cft"><span class="num">${k+1}</span><b>${esc(c.nombre)}</b><span class="mono">${esc(c.code)}</span></div>${u?`<img src="${esc(u)}" alt="Foto de ${esc(c.nombre)}" loading="lazy">`:'<div class="cfx">Falta la foto</div>'}</div>`}).join('')}</div>
+  <div class="cfl">${cabs.map((c,k)=>{const u=rg[c.code]&&okUrl(rg[c.code].url);return `<div class="cfi"><div class="cft"><span class="num">${k+1}</span><b>${esc(c.nombre)}</b><span class="mono">${esc(c.code)}</span></div>${u?`<img src="${esc(u)}" alt="Foto de ${esc(c.nombre)}" loading="lazy">`:rg[c.code]?'<div class="cfx" style="color:var(--ok);background:var(--okbg)">✓ Foto guardada</div>':'<div class="cfx">Falta la foto</div>'}</div>`}).join('')}</div>
   <p class="err" id="cferr"></p><div class="shf"><button data-a="cerrar">Volver</button><button class="pri" data-a="confirmar" ${falta.length?'disabled':''}>${cli?'Confirmar envío':'Ingresar estado'}</button></div>`,cli?'Confirmar envío':'Ingresar estado');
 }
 function sCodigo(id){
@@ -562,7 +567,7 @@ function lienzo(src,mx){const w0=src.naturalWidth||src.width,h0=src.naturalHeigh
 function leerQR(src){if(typeof jsQR!=='function')return null;for(const mx of[900,1500]){const[c,x]=lienzo(src,mx),d=x.getImageData(0,0,c.width,c.height),r=jsQR(d.data,c.width,c.height,{inversionAttempts:'dontInvert'});if(r&&r.data)return codigoDe(r.data)}return null}
 function comprimir(src,mx,q){const[c]=lienzo(src,mx);return new Promise(ok=>c.toBlob(b=>ok(b),'image/jpeg',q))}
 async function subir(blob){if(sb){const carp=portal?'devoluciones':'equipos',maq=portal?portal.maquina:((SS&&(SS.code||(S.pre[SS.pid]||{}).maquina))||'x'),id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)),path=`${carp}/${maq}/${id}.jpg`;
-  const{error}=await sb.storage.from('fotos').upload(path,blob,{contentType:'image/jpeg',upsert:false});if(error)throw error;return sb.storage.from('fotos').getPublicUrl(path).data.publicUrl}return await new Promise((ok,ko)=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.onerror=ko;fr.readAsDataURL(blob)})}
+  const{error}=await sb.storage.from('fotos').upload(path,blob,{contentType:'image/jpeg',upsert:false});if(error)throw error;const pu=sb.storage.from('fotos').getPublicUrl(path).data.publicUrl;try{LOC[pu]=URL.createObjectURL(blob)}catch(e){}return pu}return await new Promise((ok,ko)=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.onerror=ko;fr.readAsDataURL(blob)})}
 async function guardar(it,blob,manual){
   it.msg='Guardando foto…';it.err=false;it.busy=true;repaintCaps();
   try{const url=await subir(blob);it.foto={url,ts:Date.now(),manual};it.msg=manual?'Foto guardada · código escrito a mano':'Foto guardada';it.pend=null;it.manVal='';const ce=$('#cerr');if(ce)ce.textContent='';if(SS&&SS.kind==='ficha')await guardarRef(it)}
@@ -671,7 +676,7 @@ async function cargarTodo(){
   const[a,b,c]=await Promise.all([sb.from('maquinas').select('*'),sb.from('prestamos').select('*'),sb.from('config').select('*').eq('clave','politicas').maybeSingle()]);
   const er=a.error||b.error;if(er){banner('No pudimos leer los datos: '+er.message);return}
   if(portal)return;
-  S.cargado=true;S.maq=Object.fromEntries(a.data.map(r=>[r.code,DB2M(r)]));S.pre=Object.fromEntries(b.data.map(r=>[r.id,DB2P(r)]));S.pol=(c.data&&c.data.valor&&c.data.valor.texto)||'';S.ready=true;banner('');render();
+  S.cargado=true;S.maq=Object.fromEntries(a.data.map(r=>[r.code,DB2M(r)]));S.pre=Object.fromEntries(b.data.map(r=>[r.id,DB2P(r)]));S.pol=(c.data&&c.data.valor&&c.data.valor.texto)||'';S.ready=true;banner('');render();firmar();
 }
 let canal=null;function suscribir(){if(canal||!sb)return;canal=sb.channel('cambios').on('postgres_changes',{event:'*',schema:'public',table:'maquinas'},recargar).on('postgres_changes',{event:'*',schema:'public',table:'prestamos'},recargar).subscribe()}
 async function abrirPortal(maq,codigo,silencioso){
