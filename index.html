@@ -107,6 +107,7 @@ dl{margin:0;display:grid;gap:2px;font-size:14px}dl div{display:flex;justify-cont
 .ch6.hd{border-top:0;min-height:0;font-size:12px;color:var(--mute);padding:8px 12px}.ch6.hd span:nth-child(n+2){text-align:center}
 .ch6 b{display:block;font-weight:600}.ch6 small{font-size:12px;color:var(--mute)}.ch6 .num{font-family:"Geist Mono",monospace;color:var(--mute);text-align:center}
 .ch6 .th{width:64px;height:48px;border-radius:8px;background:var(--bg);overflow:hidden;display:block}.ch6 .th img{width:100%;height:100%;object-fit:cover;display:block}
+.mcode{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px 14px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:12px;padding:10px 14px;margin:0 0 14px}.mcode span{color:var(--mute);font-size:14px}.mcode b{font-size:26px;letter-spacing:.06em}.mcode small{grid-column:1/-1;color:var(--mute);font-size:13px}
 .pasos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 14px;padding:0;list-style:none;counter-reset:ps}
 .pasos li{counter-increment:ps;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:13px;line-height:1.25;color:var(--mute)}.pasos li::before{content:counter(ps)". ";font-weight:600}
 .pasos li.ok{border-color:var(--ok);color:var(--ok)}.pasos li.ok::before{content:"✓ "}.pasos li.on{border-color:var(--acc);color:var(--ink);font-weight:500}
@@ -336,6 +337,9 @@ async function guardarFoto(code,blob,manual,otro){
   catch(e){SS.stage={k:'error',code,msg:'No se pudo guardar la foto: '+((e&&e.message)||'intenta de nuevo')}}
   if(SS.kind==='sal')pintarFotos();else render();const st=$(scopeFotos()+' .stage');if(st)st.scrollIntoView({block:'start'});
 }
+async function escanearInicio(f){const me_=$('#merr');if(me_)me_.innerHTML='<p class="hint">Leyendo el QR…</p>';let c=null;try{c=leerQR(await cargar(f))}catch(e){}
+  if(c&&/^[A-Z0-9]{2,12}(-[A-Z0-9]{1,6})?$/.test(c)){location.hash='equipo-'+c;return}
+  if(me_)me_.innerHTML='<p class="stt bad">✗ Vuelve a intentarlo</p><p class="msg e">No encontramos un QR de esta plataforma en la foto. Acerca la cámara a la etiqueta, o escribe el código de la máquina.</p>'}
 async function procesarFoto(file){
   const F=fotosDe();if(!F)return;const{m,its}=F,tgt=SS.target||null;
   SS.stage={k:'ocupado'};pintarEtapa();
@@ -370,7 +374,10 @@ function rDevolver(arg){
     <div class="pol"><b>Políticas de la empresa</b>${(m.datos&&m.datos.politicas)||S.pol?'':' <span class="ejt">texto de ejemplo</span>'}<p>${esc((m.datos&&m.datos.politicas)||S.pol||POL_DEF)}</p></div>
     <p class="err" id="cerr"></p><button class="pri big" data-a="enviar">${cli?'Confirmar envío':'Ingresar estado'}</button>`;
   }
-  if(cli)return `<div class="head"><h1>Devolver equipo</h1></div><div class="done"><svg class="eg" aria-hidden="true"><use href="#maq"/></svg><p>Escanea con la cámara de tu celular el QR de cualquier cable del equipo. Aquí se abrirá la devolución de esa máquina.</p></div>`;
+  if(cli)return `<div class="head"><h1>Devolver equipo</h1></div><section class="stage"><p class="stt" style="font-size:22px">Código de la máquina</p><p class="hint">Está en la etiqueta de la máquina, debajo de su QR (por ejemplo M001).</p>
+    <input id="mcod" class="pcod" placeholder="M001" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="12" aria-label="Código de la máquina">
+    <div id="merr" aria-live="polite"></div><button class="pri big" data-a="mir">Continuar</button>
+    <p class="hint" style="margin:6px 0 0">o, sin escribir nada:</p>${VISOR}<button class="big" data-a="escini">Escanear el QR de un cable</button></section>`;
   const ps=Object.values(S.pre).filter(p=>p.estado==='en_uso').sort((a,b)=>a.devolucion<b.devolucion?-1:1);
   return `<div class="head"><h1>Devolver equipo</h1><p class="sum">Elige el equipo que vas a devolver.</p></div>`+(ps.length?'<div class="list">'+ps.map(p=>{const m=S.maq[p.maquina],d=dias(hoy(),p.devolucion);
     return `<a class="li" href="#devolver-${esc(p.maquina)}"><span class="d ${d<0?'bad':'use'}"></span><span><b>${esc(m?m.nombre:p.maquina)}</b><small>${esc(p.maquina)} · ${esc(p.cliente)} · devolución ${fF(p.devolucion)}${d<0?' (atrasada)':''}</small></span><span class="go" aria-hidden="true">›</span></a>`}).join('')+'</div>':'<p class="empty1">No hay equipos prestados en este momento.</p>');
@@ -394,6 +401,7 @@ function rFicha(arg){
   else if(p)acc=`<a class="btn pri" href="#devolver-${C}">${esCel()?'Ingresar estado':'Registrar devolución'}</a>${p.codigo?`<button data-a="vercod" data-p="${esc(p.id)}">Código ${esc(p.codigo)}</button><a class="btn" href="#usuario-${C}">Ver como usuario</a>`:''}`;
   const ps=Object.values(S.pre).filter(x=>x.maquina===m.code).sort((a,b)=>b.creado-a.creado);
   return `<div class="head">${back}<h1>${esc(m.nombre)}</h1></div>
+  <div class="mcode"><span>Código de la máquina</span><b class="mono">${C}</b><button data-a="copiar" data-l="${C}">Copiar</button><small>El usuario lo escribe en "Devolver" para abrir este equipo.</small></div>
   <section class="ret"><div class="rpic s-${e.c}">${f?`<img src="${esc(f)}" alt="Foto de ${esc(m.nombre)}">`:'<svg aria-hidden="true"><use href="#maq"/></svg>'}</div>
   <dl class="rdl"><div><dt>Identificador</dt><dd class="mono">${C}</dd></div><div><dt>Estado</dt><dd><span class="tag ${e.c==='off'?'':e.c}">${e.t}</span></dd></div>
   ${p?`<div><dt>Cliente</dt><dd>${esc(p.cliente)}</dd></div><div><dt>Día entregado</dt><dd>${fFA(p.entrega)}</dd></div><div><dt>Devolución</dt><dd>${fFA(p.devolucion)}</dd></div>`:`<div><dt>Día entregado</dt><dd>—</dd></div><div><dt>Devolución</dt><dd>—</dd></div>`}</dl></section>
@@ -584,7 +592,7 @@ async function procesar(file,it){
   repaintCaps();
 }
 
-$('#cam').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f||!SS)return;if(SS.stage)procesarFoto(f);else if(SS.items&&SS.items[capIdx])procesar(f,SS.items[capIdx])});
+$('#cam').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f&&S.scanIni){S.scanIni=false;return escanearInicio(f)}if(!f||!SS)return;if(SS.stage)procesarFoto(f);else if(SS.items&&SS.items[capIdx])procesar(f,SS.items[capIdx])});
 document.addEventListener('input',e=>{const t=e.target;if(S.dr&&(t.dataset.fd!==undefined||t.dataset.fc!==undefined)){if(t.dataset.fd!==undefined)S.dr.v[t.dataset.fd]=t.value;else (S.dr.c[t.dataset.fc]=S.dr.c[t.dataset.fc]||{})[t.dataset.k]=t.value;S.dr.dirty=true;const sb=$('#savebar');if(sb)sb.hidden=false;const fe=$('#ferr');if(fe)fe.textContent=''}if(t.id==='nnom')$('#nerr').textContent='';if(t.dataset.man!==undefined&&SS)SS.items[+t.dataset.man].manVal=t.value;if(t.id==='fcli'||t.type==='date'){const ce=$('#cerr');if(ce)ce.textContent=''}});
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')cerrar()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ov').hidden)cerrar();if(e.key==='Enter'&&e.target.matches&&e.target.matches('tr[data-a]'))e.target.click();if(e.key==='Enter'&&e.target.id==='pcod'){const x=$('[data-a=pentrar]');if(x)x.click()}if(e.key==='Enter'&&e.target.id==='lpass'){const x=$('[data-a=login]');if(x)x.click()}});
@@ -609,6 +617,8 @@ document.addEventListener('click',async e=>{
     if(a==='signup'&&!r.data.session){le.style.color='var(--ok)';le.textContent='Te enviamos un correo para confirmar la cuenta. Ábrelo y después entra aquí.';b.textContent='Crear cuenta nueva'}break}
   case 'salir':{await sb.auth.signOut();location.hash='entrar';break}
   case 'vercod':sCodigo(pid);break;
+  case 'mir':{const v=(($('#mcod')||{}).value||'').toUpperCase().replace(/\s+/g,''),me_=$('#merr');if(!/^[A-Z0-9]{2,12}(-[A-Z0-9]{1,6})?$/.test(v)){if(me_)me_.innerHTML='<p class="stt bad">✗ Vuelve a intentarlo</p><p class="msg e">Escribe el código tal como aparece en la etiqueta, por ejemplo M001.</p>';break}location.hash='equipo-'+v;break}
+  case 'escini':{S.scanIni=true;const cam=$('#cam');cam.value='';cam.click();break}
   case 'sacar':{if(!SS||!SS.stage||SS.stage.k==='ocupado')break;SS.target=c||null;const cam=$('#cam');cam.value='';cam.click();break}
   case 'obj':{if(!SS||!SS.stage)break;const F=fotosDe();if(!F)break;SS.stage=F.fotos[c]?{k:'listo',code:c,ya:true}:{k:'obj',code:c};pintarEtapa();const st=$(scopeFotos()+' .stage');if(st)st.scrollIntoView({block:'start'});break}
   case 'manreg':{if(!SS||!SS.stage||!SS.stage.pend)break;const F=fotosDe(),v=(($('#mancode')||{}).value||'').trim().toUpperCase();
@@ -619,7 +629,7 @@ document.addEventListener('click',async e=>{
     try{const blob=await pdfPrestamo(pid);if(!dl)throw new Error('Esta vista no permite descargar archivos.');await dl.save({filename:`ficha-${p.maquina}-${p.entrega}.pdf`,data:blob});toast('Ficha descargada')}
     catch(er){if(!er||er.code!=='declined'){const t=$('#pdfmsg');if(t)t.textContent=(er&&er.message)||'No se pudo crear el PDF.'}}
     S.pdfOcupado=false;if(b.isConnected)b.textContent='Descargar ficha PDF';break}
-  case 'copiar':{const l=b.dataset.l,inp=b.previousElementSibling;try{await navigator.clipboard.writeText(l);toast('Link copiado')}catch(er){if(inp){inp.focus();inp.select()}toast('Mantén presionado el link para copiarlo')}break}
+  case 'copiar':{const l=b.dataset.l,inp=b.previousElementSibling;try{await navigator.clipboard.writeText(l);toast(l.startsWith('http')?'Link copiado':'Copiado')}catch(er){if(inp){inp.focus();inp.select()}toast('Mantén presionado el link para copiarlo')}break}
   case 'gdatos':{const d=S.dr,m=d&&S.maq[d.code];if(!m)break;const nom=(d.v.nombre||'').trim();if(!nom){$('#ferr').textContent='El equipo necesita un nombre.';const i=document.querySelector('[data-fd=nombre]');if(i)i.focus();break}
     const tx=k=>(d.v[k]||'').trim(),datos={marca:tx('marca'),modelo:tx('modelo'),serie:tx('serie'),ubicacion:tx('ubicacion'),notas:tx('notas'),politicas:tx('politicas')};
     const cables=(m.cables||[]).map((c,k)=>{const x=d.c[c.code]||{};return{...c,nombre:(x.nombre??c.nombre??'').trim()||('Cable '+(k+1)),desc:(x.desc??c.desc??'').trim()}});
