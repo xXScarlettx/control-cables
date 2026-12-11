@@ -111,6 +111,7 @@ dl{margin:0;display:grid;gap:2px;font-size:14px}dl div{display:flex;justify-cont
 .scan{position:fixed;inset:0;z-index:60;background:#000;display:flex;flex-direction:column}.scan video{flex:1;min-height:0;width:100%;object-fit:cover;background:#000}
 .scmark{position:absolute;left:50%;top:40%;width:min(64vw,280px);aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none}.scmark i{position:absolute;width:34px;height:34px;border:4px solid var(--acc)}.scmark i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0}.scmark i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0}.scmark i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0}.scmark i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0}.scan.ok .scmark i{border-color:#45d08a}
 .scbar{background:#111;color:#fff;padding:14px 16px max(16px,env(safe-area-inset-bottom));display:grid;gap:10px}.scbar p{margin:0;font-size:17px;font-weight:500;text-align:center}.scbar p.ok{color:#45d08a}.scbar p.e{color:#ff6d62}.scbt{display:flex;gap:10px}.scbt button{flex:1;min-height:52px}#sccan{background:#222;color:#fff;border-color:#333}#sccap{background:#45d08a;border-color:#45d08a;color:#04210f;font-weight:600}
+.thr{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:4px 0 6px}.thr .th{aspect-ratio:1;border-radius:8px;overflow:hidden;background:var(--okbg);display:grid;place-items:center;color:var(--ok);font-weight:700}.thr img{width:100%;height:100%;object-fit:cover;display:block}.t-ok{color:var(--ok);font-weight:700}
 .mcode{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px 14px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:12px;padding:10px 14px;margin:0 0 14px}.mcode span{color:var(--mute);font-size:14px}.mcode b{font-size:26px;letter-spacing:.06em}.mcode small{grid-column:1/-1;color:var(--mute);font-size:13px}
 .pasos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 14px;padding:0;list-style:none;counter-reset:ps}
 .pasos li{counter-increment:ps;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:13px;line-height:1.25;color:var(--mute)}.pasos li::before{content:counter(ps)". ";font-weight:600}
@@ -432,7 +433,7 @@ function rFicha(arg){
   if(SS.hash!==location.hash){SS.hash=location.hash;if(foco&&its.some(x=>x.code===foco))SS.stage=ref[foco]?{k:'listo',code:foco,ya:true}:{k:'obj',code:foco}}
   const n=its.filter(x=>ref[x.code]).length,f=okUrl(m.foto)||okUrl(ref[m.code]&&ref[m.code].url);
   let acc='';
-  if(e.k==='ficha')acc=`<p class="hint" style="margin:0">Faltan ${pl(its.length-n,'foto','fotos')} de registro para poder prestarlo.</p>`;
+  if(e.k==='ficha')acc=`<p class="hint" style="margin:0">${its.length-n===1?'Falta':'Faltan'} ${pl(its.length-n,'foto','fotos')} de registro para poder prestarlo.</p>`;
   else if(e.k==='libre')acc=`<button class="pri" data-a="prestar" data-c="${C}">Prestar</button>`;
   else if(e.k==='rev')acc=`<button class="pri" data-a="rev" data-p="${esc(p.id)}">Revisar y dar OK</button>`;
   else if(p&&p.estado==='incidencia')acc=`<button class="pri" data-a="rev" data-p="${esc(p.id)}">Ver incidencia</button>`;
@@ -583,13 +584,15 @@ function sEtq(code,nueva){
   <div class="shf"><button data-a="cerrar">Listo</button>${dl?`<button class="pri" data-a="desc" data-c="${esc(code)}">Descargar etiquetas</button>`:''}</div>`,'Etiquetas');
 }
 function sPrestar(code){
-  const m=S.maq[code];if(!m)return;SS={kind:'sal',code,fotos:{},stage:{k:'inicio'},prev:SS&&SS.kind!=='sal'?SS:null};const h=hoy();
+  const m=S.maq[code];if(!m)return;SS={kind:'sal',code,fotos:{...(m.ref||{})},stage:{k:'inicio'},prev:SS&&SS.kind!=='sal'?SS:null};const h=hoy(),its=items(m),okRef=its.every(x=>SS.fotos[x.code]);
   abrir(`<div class="shh"><h2>Prestar ${esc(m.code)}</h2>${X}</div><p class="sub">${esc(m.nombre)}</p>
   <label class="f">Persona o empresa que lo recibe<input id="fcli" placeholder="Constructora Los Andes" autocomplete="off"></label>
   <div class="two"><label class="f">Fecha de entrega<input type="date" id="fent" value="${h}"></label><label class="f">Fecha de devolución<input type="date" id="fdev" value="${masDias(h,7)}"></label></div>
-  <h3 class="h3">Fotos de salida</h3><p class="hint">Son el "antes": la prueba de cómo salió la máquina y cada cable.</p>
-  <div class="fotos">${bloqueFotos()}</div><p class="err" id="cerr"></p>
-  <div class="shf"><button data-a="cerrar">Cancelar</button><button class="pri" data-a="entregar">Confirmar entrega</button></div>`,'Prestar máquina');
+  <h3 class="h3">Fotos de salida</h3>${okRef?`<div id="salref"><p class="hint"><span class="t-ok">✓</span> Se usan las ${its.length} fotos de registro de la ficha como el "antes". No tienes que sacarlas de nuevo.</p>
+  <div class="thr">${its.map(x=>{const u=okUrl(SS.fotos[x.code].url);return `<span class="th" title="${esc(x.nombre)}">${u?`<img src="${esc(u)}" alt="${esc(x.nombre)}">`:'✓'}</span>`}).join('')}</div>
+  <button class="gh" data-a="salnuevas" style="font-size:14px;white-space:normal;height:auto;padding:6px 0;text-align:left">¿La máquina cambió desde el registro? Sacar fotos nuevas</button></div>`:''}
+  <div class="fotos" ${okRef?'hidden':''}>${bloqueFotos()}</div><p class="err" id="cerr"></p>
+  <div class="shf"><button data-a="cerrar">Cancelar</button><button class="pri" data-a="entregar">Prestar y crear código</button></div>`,'Prestar máquina');
 }
 function sRev(id){
   const p=S.pre[id];if(!p)return;
@@ -657,6 +660,7 @@ document.addEventListener('click',async e=>{
   case 'vercod':sCodigo(pid);break;
   case 'mir':{const v=(($('#mcod')||{}).value||'').toUpperCase().replace(/\s+/g,''),me_=$('#merr');if(!/^[A-Z0-9]{2,12}(-[A-Z0-9]{1,6})?$/.test(v)){if(me_)me_.innerHTML='<p class="stt bad">✗ Vuelve a intentarlo</p><p class="msg e">Escribe el código tal como aparece en la etiqueta, por ejemplo M001.</p>';break}location.hash='equipo-'+v;break}
   case 'escini':{const ok=c=>/^[A-Z0-9]{2,12}(-[A-Z0-9]{1,6})?$/.test(c);abrirScanner({texto:'Escanea el QR de un cable del equipo',onCode:c=>ok(c)?{ok:true,msg:'✓ '+c}:{ok:false,msg:'Ese QR no es de esta plataforma.'},listo:c=>{location.hash='equipo-'+c},fallback:msg=>{toast(msg);S.scanIni=true;const cam=$('#cam');cam.value='';cam.click()}});break}
+  case 'salnuevas':{if(!SS||SS.kind!=='sal')break;SS.fotos={};SS.stage={k:'inicio'};const r=$('#salref');if(r)r.remove();const f=$('#sh .fotos');if(f){f.hidden=false;f.innerHTML=bloqueFotos()}break}
   case 'scan':{if(!SS||!SS.stage||SS.stage.k==='ocupado')break;escanearCables(c||null);break}
   case 'sacar':{if(!SS||!SS.stage||SS.stage.k==='ocupado')break;SS.target=c||null;const cam=$('#cam');cam.value='';cam.click();break}
   case 'obj':{if(!SS||!SS.stage)break;const F=fotosDe();if(!F)break;SS.stage=F.fotos[c]?{k:'listo',code:c,ya:true}:{k:'obj',code:c};pintarEtapa();const st=$(scopeFotos()+' .stage');if(st)st.scrollIntoView({block:'start'});break}
