@@ -272,6 +272,8 @@ button.li{font:inherit;width:100%;text-align:left;justify-content:flex-start;whi
 .man{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.man input{flex:1 1 140px;padding:8px 10px}.man button{min-height:40px}
 .err{color:var(--bad);font-size:14px;margin:8px 0;min-height:1px}
 .big{width:100%;min-height:52px;font-size:16px;margin-top:6px}
+.dlogo{background:#0a2a52;border-radius:14px;padding:14px 22px;border-bottom:3px solid #f5b800;margin-bottom:6px}.dlogo img{height:46px;width:auto;display:block}.dlogo:empty{display:none}.dchk{width:40px;height:40px}.done .dmsg{color:var(--ink)!important;font-size:16px;line-height:1.5}.ddat{display:grid;grid-template-columns:auto auto;gap:4px 16px;margin:6px 0 4px;padding:12px 18px;border:1px solid var(--line);border-radius:12px;text-align:left}.ddat div{display:contents}.ddat dt{color:var(--mute);font-size:14px}.ddat dd{margin:0;font-weight:600}
+html.vidrio .done{background:light-dark(#ffffff,#0b1424)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 .done{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px 20px;display:grid;justify-items:center;text-align:center;gap:10px}.done p{margin:0;max-width:46ch;color:var(--mute)}.dot.big{width:28px;height:28px}
 .list{display:flex;flex-direction:column;gap:8px}.li{display:flex;align-items:center;gap:12px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none}.li small{display:block;color:var(--mute);font-size:13px}.go{margin-left:auto;font-size:22px;color:var(--mute)}
 .tb{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;font-size:15px}.tb th{text-align:left;font-size:13px;color:var(--mute);font-weight:500;padding:10px 12px;border-bottom:1px solid var(--line)}.tb td{padding:12px;border-bottom:1px solid var(--line)}.tb tbody tr{cursor:pointer}.tb tbody tr:hover{background:var(--bg)}
@@ -549,7 +551,7 @@ function rDevolver(arg){
   if(code){
     const m=S.maq[code],p=m&&activo(code);
     if(!m||!p||p.estado!=='en_uso'){
-      if(SS&&SS.done===code)return head('Devolución enviada')+`<div class="done"><span class="dot ok big"></span><p>Las fotos quedaron guardadas. El encargado las comparará con las de salida y dará el OK.</p>${cli?'':'<a class="btn" href="#devolver">Volver a la lista</a>'}</div>`;
+      if(SS&&SS.done===code)return head('Devolución enviada')+`<div class="done"><div class="dlogo">${(document.querySelector('.blogo')||{}).src?`<img src="${document.querySelector('.blogo').src}" alt="Renta Electric Chile">`:''}</div><svg class="dchk" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="var(--ok)"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><p class="dmsg">Las fotos quedaron guardadas. El encargado las comparará con las de registro y le dará la salida y la confirmación de la ficha.</p><dl class="ddat"><div><dt>Equipo</dt><dd>${esc(m?m.nombre:'—')}</dd></div><div><dt>Identificador</dt><dd class="mono">${esc(code)}</dd></div></dl>${cli?'':'<a class="btn" href="#devolver">Volver a la lista</a>'}</div>`;
       return head('Devolver equipo')+'<p class="empty1">Esta máquina no tiene un préstamo abierto.</p>';
     }
     const cabs=cablesReg(m),reg=p.regreso||{};
