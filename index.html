@@ -45,12 +45,13 @@ input,textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border-r
 
 <style>
 .app{display:grid;grid-template-columns:240px minmax(0,1fr);gap:24px;padding:20px max(3vw,16px) 104px;max-width:1340px;margin:0 auto}.app.solo{grid-template-columns:minmax(0,1fr);max-width:860px}.app.solo .side{display:none}.app.solo.ancho{max-width:1340px}
+.app:not(.solo){max-width:none;margin:0;padding-left:16px;padding-right:max(3vw,16px)}
 .side{position:sticky;top:84px;align-self:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;min-height:calc(100vh - 130px)}
 .who{display:flex;align-items:center;gap:12px}.who b{display:block;font-weight:600}.who small{color:var(--mute);font-size:13px}
 .av{width:52px;height:52px;border-radius:50%;background:var(--bg);display:grid;place-items:center;overflow:hidden;font-weight:600;flex:none}.av img{width:100%;height:100%;object-fit:cover}
 .lbl{font-size:13px;color:var(--mute);margin:8px 0 0}
 .fil{display:flex;flex-direction:column;gap:4px}.fil button{justify-content:flex-start;border-color:transparent;background:none;padding:0 10px;font-weight:400}.fil button.on{background:var(--bg);font-weight:500}.fil em{margin-left:auto;font-style:normal;color:var(--mute);font-size:13px}
-.fd{width:10px;height:10px;border-radius:50%;background:var(--line);flex:none}.fd-uso,.fd-vence{background:var(--used)}.fd-libre{background:var(--okd)}.fd-prob{background:var(--badd)}.fd-todas{background:var(--ink)}
+.fd{width:10px;height:10px;border-radius:50%;background:var(--line);flex:none}.fd-uso{background:var(--used)}.fd-vence{background:#f08a24}.fd-baja{background:#3a3d42}.fd-libre{background:var(--okd)}.fd-prob{background:var(--badd)}.fd-todas{background:#fff;box-shadow:inset 0 0 0 1.5px #8a9099}
 .sideb{margin-top:auto;display:flex;flex-direction:column;gap:8px}
 .head{display:flex;align-items:baseline;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;margin-bottom:14px}
 h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0;font-weight:600;letter-spacing:-.01em;text-wrap:balance}
@@ -58,7 +59,11 @@ h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0;font-weight:600;lett
 .d{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}.d.ok,.dot.ok{background:var(--okd)}.d.use,.dot.use{background:var(--used)}.d.bad,.dot.bad{background:var(--badd)}
 .note{font-size:13px;color:var(--mute);margin:-4px 0 14px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
-.mc{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.mc{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.mci{position:absolute;top:8px;right:8px;width:36px;height:36px;min-height:0;padding:0;border-radius:50%;border:0;background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.18);transition:transform .15s,background .15s}.mci svg{width:22px;height:22px}.mci:hover{transform:scale(1.08)}.mci:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.dtop{display:flex;gap:14px;align-items:center;margin:4px 0 10px}.dtop img,.dtop svg{width:84px;height:84px;border-radius:12px;object-fit:cover;background:var(--bg);flex:none}.dtop h3{margin:2px 0 6px}.dtop .code{margin:0}.dst{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--bg)}
+.dsec{margin:14px 0 6px;font-size:13px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.04em}.ddl{margin:0}.ddl div{display:flex;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}.ddl dt{color:var(--mute);min-width:96px;flex:none}.ddl dd{margin:0;overflow-wrap:anywhere}
+.dcab{list-style:none;margin:0;padding:0}.dcab li{display:grid;grid-template-columns:auto 1fr;column-gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}.dcab .mono{color:var(--mute);font-size:13px;grid-row:span 2;align-self:center}.dcab small{color:var(--mute);grid-column:2}
 .pic{position:relative;height:132px;display:grid;place-items:center;background:var(--bg);color:var(--mute);overflow:hidden}
 .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.pic svg{width:120px;height:80px}
 .s-ok .pic{background:var(--okbg);color:var(--ok)}.s-use .pic{background:var(--usebg);color:var(--use)}.s-bad .pic{background:var(--badbg);color:var(--bad)}.s-off{opacity:.72}
@@ -260,7 +265,7 @@ function est(m){
   if(d<0)return{k:'prob',t:'Atrasada',c:'bad',p,d};
   return{k:'uso',t:'En uso',c:'use',p,d};
 }
-const FIL=[['todas','Todas'],['uso','En uso'],['libre','Disponibles'],['prob','Con problema'],['vence','Por vencer'],['baja','Dadas de baja']];
+const FIL=[['todas','Todas'],['libre','Disponibles'],['uso','En uso'],['vence','Por vencer'],['prob','Con problema'],['baja','Dadas de baja']];
 function pasa(m,f){const e=est(m);if(f==='todas')return e.k!=='baja';if(f==='uso')return e.k==='uso'||e.k==='rev';if(f==='vence')return e.k==='uso'&&e.d<=2;if(f==='prob')return e.k==='prob'||e.k==='ficha';return e.k===f}
 
 async function put(col,id,obj){
@@ -317,6 +322,17 @@ function plugs(m,e){const p=e.p;return (m.cables||[]).map(c=>{let s='ok';
   else if(e.k==='rev')s=p.regreso&&p.regreso[c.code]?'ok':'use';
   else if(p&&p.estado==='incidencia')s=((p.incidencia&&p.incidencia.items)||[]).includes(c.code)?'bad':'ok';
   return `<span class="pl ${s}" title="${esc(c.nombre)}">${esc(String(c.code).split('-').pop())}</span>`}).join('')}
+function sDetalle(code){const m=S.maq[code];if(!m)return;const e=est(m),d=m.datos||{},f=okUrl(m.foto)||okUrl(m.ref&&m.ref[m.code]&&m.ref[m.code].url),C=esc(m.code);
+  const hist=Object.values(S.pre).filter(p=>p.maquina===m.code).sort((a,b)=>String(b.entrega).localeCompare(String(a.entrega)));
+  const fila=(t,v)=>v?`<div><dt>${t}</dt><dd>${v}</dd></div>`:'';
+  const cab=(m.cables||[]).map(c=>`<li><span class="mono">${esc(c.code)}</span><b>${esc(c.nombre)}</b>${c.desc?`<small>${esc(c.desc)}</small>`:''}</li>`).join('');
+  abrir(`<div class="shh"><h2>Detalles del equipo</h2>${X}</div>
+  <div class="dtop">${f?`<img src="${esc(f)}" alt="Foto de ${esc(m.nombre)}">`:'<svg aria-hidden="true"><use href="#maq"/></svg>'}<div><p class="code">${C}</p><h3>${esc(m.nombre)}</h3><span class="dst s-${e.c}"><span class="fd fd-${({ficha:'prob',rev:'uso'})[e.k]||e.k}"></span>${e.t}</span></div></div>
+  <h4 class="dsec">Datos</h4><dl class="ddl">${fila('Marca',esc(d.marca||''))}${fila('Modelo',esc(d.modelo||''))}${fila('N° de serie',esc(d.serie||''))}${fila('Ubicación',esc(d.ubicacion||''))}${fila('Notas',esc(d.notas||''))}${fila('Políticas',esc(d.politicas||''))}${(d.marca||d.modelo||d.serie||d.ubicacion||d.notas||d.politicas)?'':'<p class="hint">Aún no tiene datos. Complétalos en la ficha.</p>'}</dl>
+  ${e.p?`<h4 class="dsec">Préstamo actual</h4><dl class="ddl">${fila('Cliente',esc(e.p.cliente))}${fila('Correo',esc(e.p.correo||''))}${fila('Entregada',fF(e.p.entrega))}${fila('Devolución',fF(e.p.devolucion))}${e.p.codigo&&e.p.estado==='en_uso'?fila('Código',`<span class="mono">${esc(e.p.codigo)}</span>`):''}</dl>`:''}
+  <h4 class="dsec">Cables</h4><ul class="dcab">${cab||'<li class="hint">Sin cables registrados.</li>'}</ul>
+  <h4 class="dsec">Historial</h4><p class="hint" style="margin:0">${hist.length?`${pl(hist.length,'préstamo','préstamos')} · último a ${esc(hist[0].cliente)} el ${fF(hist[0].entrega)}`:'Todavía no se ha prestado.'}</p>
+  <div class="shf"><button data-a="cerrar">Volver</button><button class="pri" data-a="dficha" data-c="${C}">Abrir ficha completa</button></div>`,'Detalles de '+m.nombre)}
 function card(m){
   const e=est(m),p=e.p,f=okUrl(m.foto)||okUrl(m.ref&&m.ref[m.code]&&m.ref[m.code].url),C=esc(m.code);let info='',a='';
   if(p){let v=fF(p.devolucion);if(e.k==='uso')v+=e.d===0?' · hoy':` · en ${pl(e.d,'día','días')}`;if(e.k==='prob'&&p.estado==='en_uso')v+=` · ${pl(-e.d,'día','días')} de atraso`;
@@ -327,7 +343,7 @@ function card(m){
   else if(e.k==='prob'&&p.estado==='incidencia')a=`<button class="pri" data-a="rev" data-p="${esc(p.id)}">Ver incidencia</button>`;
   else if(e.k!=='baja')a=`${p&&p.codigo?`<button class="pri" data-a="vercod" data-p="${esc(p.id)}">Código</button>`:''}<button data-a="etq" data-c="${C}">Etiquetas</button>`;
   else a=`<button data-a="etq" data-c="${C}">Etiquetas</button>`;
-  return `<article class="mc s-${e.c}"><a class="pic" href="#equipo-${C}" aria-label="Ficha de ${esc(m.nombre)}">${f?`<img src="${esc(f)}" alt="Foto de ${esc(m.nombre)}">`:'<svg aria-hidden="true"><use href="#maq"/></svg>'}<span class="pill">${e.t}</span></a><div class="mb"><p class="code">${C}${m.ejemplo?' <span class="ejt">ejemplo</span>':''}</p><h3><a class="tl" href="#equipo-${C}">${esc(m.nombre)}</a></h3>${info}<div class="plugs" aria-label="Estado de los cables">${plugs(m,e)}</div><div class="acts">${a}</div></div></article>`;
+  return `<article class="mc s-${e.c}"><a class="pic" href="#equipo-${C}" aria-label="Ficha de ${esc(m.nombre)}">${f?`<img src="${esc(f)}" alt="Foto de ${esc(m.nombre)}">`:'<svg aria-hidden="true"><use href="#maq"/></svg>'}<span class="pill">${e.t}</span></a><button class="mci" data-a="detalle" data-c="${C}" aria-label="Ver detalles de ${esc(m.nombre)}" title="Ver detalles"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7.6" r="1.25" fill="currentColor"/></svg></button><div class="mb"><p class="code">${C}${m.ejemplo?' <span class="ejt">ejemplo</span>':''}</p><h3><a class="tl" href="#equipo-${C}">${esc(m.nombre)}</a></h3>${info}<div class="plugs" aria-label="Estado de los cables">${plugs(m,e)}</div><div class="acts">${a}</div></div></article>`;
 }
 
 function capRows(){const fi=SS.kind==='ficha';return SS.items.map((it,i)=>{const f=it.foto&&okUrl(it.foto.url),fo=SS.foco===it.code,cab=fi&&it.code.includes('-'),dc=(cab&&S.dr&&S.dr.c[it.code])||{};
@@ -846,6 +862,8 @@ document.addEventListener('click',async e=>{
     toast(a==='pbqsi'?'✓ '+u.correo+' quedó bloqueado':'✓ '+u.correo+' puede volver a ingresar');break}
   case 'avmenu':sAvatar();break;
   case 'avquitar':{try{await guardarAv('');cerrar();render();toast('✓ Foto quitada')}catch(x){const er=$('#averr');if(er)er.textContent='✗ '+x.message}break}
+  case 'detalle':sDetalle(b.dataset.c);break;
+  case 'dficha':cerrar();location.hash='equipo-'+b.dataset.c;break;
   case 'calidad':{const q=$('#qbox');if(q){q.hidden=false;const ok=q.querySelector('[data-a=confirmar]');if(ok)ok.focus()}break}
   case 'calno':{if(b.id==='qbox'&&e.target!==b)break;const q=$('#qbox');if(q)q.hidden=true;break}
   case 'mcod':sCorreoCod(pid);break;
