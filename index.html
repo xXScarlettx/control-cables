@@ -66,7 +66,7 @@ try{apUsar(apLeer())}catch(e){}</script>
 html.btn-borde .pri:not(.savebar .pri){background:transparent!important;color:var(--btnb)!important;border:1.5px solid var(--btnb)!important}
 :root{--btn0:light-dark(#0a2a52,#ffd604);--btnk0:light-dark(#fff,#111214)}
 .mini{display:flex;flex-direction:column;width:100%;max-width:230px;margin:0 auto;aspect-ratio:2/1;border-radius:8px;overflow:hidden;background:var(--bg);border:1px solid var(--line);transition:transform .25s ease,box-shadow .25s ease}
-.mini i{display:block;font-style:normal}.mh{display:flex;align-items:center;gap:4px;height:16%;padding:0 6%;background:#04203f;border-bottom:2px solid #ffd604;flex:none}.ml{width:28%;height:38%;border-radius:2px;background:rgba(255,255,255,.85)}.mp{margin-left:auto;width:16%;height:50%;border-radius:3px;background:#ffd604}
+.mini i{display:block;font-style:normal}.mh{display:flex;align-items:center;gap:4px;height:16%;padding:0 6%;background:#04203f;border-bottom:2px solid #ffd604;flex:none}.mlg{width:28%;height:38%;border-radius:2px;background:rgba(255,255,255,.85)}.mp{margin-left:auto;width:16%;height:50%;border-radius:3px;background:#ffd604}
 .mbd{flex:1;display:flex;gap:5%;padding:6% 6%}.msd{width:22%;display:flex;flex-direction:column;gap:12%;padding:5% 4%;border-radius:4px;background:var(--card);border:1px solid var(--line)}.msd i{height:9%;border-radius:2px;background:var(--line)}
 .mcd{flex:1;display:flex;flex-direction:column;gap:7%;padding:4%;border-radius:4px;background:var(--card);border:1px solid var(--line)}.mim{flex:1;border-radius:3px;background:var(--line)}.mt{height:9%;width:70%;border-radius:2px;background:var(--mute);opacity:.5}
 .mbt{height:24%;border-radius:3px;font-size:7px;font-weight:700;display:grid!important;place-items:center;line-height:1;transition:transform .25s ease,filter .25s ease;box-sizing:border-box}
@@ -103,6 +103,7 @@ html.vfoto .apin{background-attachment:scroll!important}
 .mini.vfo{background:linear-gradient(rgba(4,14,32,.35),rgba(4,14,32,.35)),var(--fotomini,linear-gradient(135deg,#3a6fc0,#b8901d)) center/cover}.mini.vfo .msd,.mini.vfo .mcd{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.3)}
 .swo.prev{outline:2px dashed var(--mute);outline-offset:2px}
 @media(max-width:860px){.apg{grid-template-columns:minmax(0,1fr)}.apR{position:static;order:-1}.apgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+html.vidrio .regcor{background:light-dark(#ffffff,#0b1424)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}html.vidrio .regcor .mtab .ml{color:var(--ink)}
 .estg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0 14px}
 .mini.vid{background:radial-gradient(60% 80% at 15% 20%,#3a6fc0 0,transparent 70%),radial-gradient(50% 70% at 90% 30%,#b8901d 0,transparent 70%),#0b1a33}.mini.vid .msd,.mini.vid .mcd{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25)}
 .sec2{font-size:13px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;margin:14px 0 4px}
@@ -836,7 +837,7 @@ const BOT_P={actual:{t:'Original',d:'Azul marino / amarillo',v:null,bg:'linear-g
   neu:{t:'E · Neumorfismo',d:'Botón en relieve suave',v:{neu:1},bg:'var(--card)',tx:'var(--ink)',bd:'0',ex:'box-shadow:3px 3px 7px light-dark(rgba(16,42,90,.22),rgba(0,0,0,.6)),-3px -3px 7px light-dark(rgba(255,255,255,.95),rgba(255,255,255,.07))'}};
 function botonActual(){try{return JSON.parse(lsGet('boton')||'null')}catch(e){return null}}
 function guardarBoton(v){lsSet('boton',v?JSON.stringify(v):'');ccBoton(v)}
-const MINI=(bg,tx,bd,ex)=>`<span class="mini" aria-hidden="true"><span class="mh"><i class="ml"></i><i class="mp"></i></span><span class="mbd"><span class="msd"><i></i><i></i><i></i></span><span class="mcd"><i class="mim"></i><i class="mt"></i><i class="mbt" style="background:${bg};color:${tx};${bd?'border:'+bd+';':''}${ex||''}">Prestar</i></span><span class="mcd"><i class="mim"></i><i class="mt"></i><i class="mbt" style="background:${bg};color:${tx};${bd?'border:'+bd+';':''}${ex||''}">Prestar</i></span></span></span>`;
+const MINI=(bg,tx,bd,ex)=>`<span class="mini" aria-hidden="true"><span class="mh"><i class="mlg"></i><i class="mp"></i></span><span class="mbd"><span class="msd"><i></i><i></i><i></i></span><span class="mcd"><i class="mim"></i><i class="mt"></i><i class="mbt" style="background:${bg};color:${tx};${bd?'border:'+bd+';':''}${ex||''}">Prestar</i></span><span class="mcd"><i class="mim"></i><i class="mt"></i><i class="mbt" style="background:${bg};color:${tx};${bd?'border:'+bd+';':''}${ex||''}">Prestar</i></span></span></span>`;
 let AP_D=null,AP_0=null,AP_H=null;
 const AP_DEF={tema:'auto',color:null,bst:null,estilo:'clasico',op:0.45,foto:null};
 const COLS={actual:{t:'Original',d:'Azul marino / amarillo',v:null,bg:'var(--btn0)',tx:'var(--btnk0)'},acero:{t:'Azul acero',d:'Recomendado: calmo',v:{c:'#2f5d9c'},bg:'#2f5d9c',tx:'#fff'},mostaza:{t:'Mostaza suave',d:'Marca, menos brillo',v:{c:'#d6b25a'},bg:'#d6b25a',tx:'#2a1f05'},borde:{t:'Contorno amarillo',d:'Amarillo solo en la línea',v:{c:'#c9a227',borde:1},bg:'transparent',tx:'#b8901d',bd:'1.5px solid #c9a227'}};
