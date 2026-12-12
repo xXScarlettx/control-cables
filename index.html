@@ -44,7 +44,7 @@ input,textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border-r
 <div id="banner" class="banner" role="status" hidden></div>
 
 <style>
-.app{display:grid;grid-template-columns:240px minmax(0,1fr);gap:24px;padding:20px max(3vw,16px) 104px;max-width:1340px;margin:0 auto}.app.solo{grid-template-columns:minmax(0,1fr);max-width:860px}.app.solo .side{display:none}
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);gap:24px;padding:20px max(3vw,16px) 104px;max-width:1340px;margin:0 auto}.app.solo{grid-template-columns:minmax(0,1fr);max-width:860px}.app.solo .side{display:none}.app.solo.ancho{max-width:1340px}
 .side{position:sticky;top:84px;align-self:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;min-height:calc(100vh - 130px)}
 .who{display:flex;align-items:center;gap:12px}.who b{display:block;font-weight:600}.who small{color:var(--mute);font-size:13px}
 .av{width:52px;height:52px;border-radius:50%;background:var(--bg);display:grid;place-items:center;overflow:hidden;font-weight:600;flex:none}.av img{width:100%;height:100%;object-fit:cover}
@@ -112,6 +112,14 @@ dl{margin:0;display:grid;gap:2px;font-size:14px}dl div{display:flex;justify-cont
 .scmark{position:absolute;left:50%;top:40%;width:min(64vw,280px);aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none}.scmark i{position:absolute;width:34px;height:34px;border:4px solid var(--acc)}.scmark i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0}.scmark i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0}.scmark i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0}.scmark i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0}.scan.ok .scmark i{border-color:#45d08a}
 .scbar{background:#111;color:#fff;padding:14px 16px max(16px,env(safe-area-inset-bottom));display:grid;gap:10px}.scbar p{margin:0;font-size:17px;font-weight:500;text-align:center}.scbar p.ok{color:#45d08a}.scbar p.e{color:#ff6d62}.scbt{display:flex;gap:10px}.scbt button{flex:1;min-height:52px}#sccan{background:#222;color:#fff;border-color:#333}#sccap{background:#45d08a;border-color:#45d08a;color:#04210f;font-weight:600}
 .thr{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin:4px 0 6px}.thr .th{aspect-ratio:1;border-radius:8px;overflow:hidden;background:var(--okbg);display:grid;place-items:center;color:var(--ok);font-weight:700}.thr img{width:100%;height:100%;object-fit:cover;display:block}.t-ok{color:var(--ok);font-weight:700}
+.mhead{display:flex;align-items:center;gap:8px;margin:0 0 6px}.mhead h2{margin:0;flex:1;min-width:0}.mcnt{display:inline-block;min-width:20px;text-align:center;font-size:12px;font-weight:500;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:0 6px;margin-left:4px;vertical-align:2px}
+.mtg{min-height:0;width:32px;height:32px;padding:0;border-radius:8px;font-size:18px;line-height:1;flex:none}
+.regcor.col .mbody{display:none}.regcor.col .mhead{margin:0}
+@media(max-width:899px){.regdv{display:none}.mtg{transform:rotate(90deg)}.regcor.col{padding-bottom:12px}}
+@media(min-width:900px){.regwrap{display:flex;align-items:flex-start}.regcor{width:var(--cw);flex:none;margin:0;position:sticky;top:72px;max-height:calc(100vh - 90px);overflow:auto}
+.regcor.col{width:52px;padding:10px 8px}.regcor.col .mhead{flex-direction:column-reverse;gap:12px}.regcor.col .mhead h2{writing-mode:vertical-rl;transform:rotate(180deg);font-size:15px;white-space:nowrap}
+.regdv{width:18px;flex:none;align-self:stretch;min-height:200px;cursor:col-resize;position:relative;touch-action:none;outline:none}.regdv::after{content:"";position:absolute;left:7px;top:60px;width:4px;height:56px;border-radius:2px;background:var(--line);transition:background .15s}.regdv:hover::after,.regdv.on::after,.regdv:focus-visible::after{background:var(--ink)}
+.regcor.col+.regdv{pointer-events:none}.regcor.col+.regdv::after{display:none}.regtab{flex:1;min-width:0}.regtab .tb{margin-top:0}}
 .msend{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0 0 12px}.msend small{display:block;color:var(--mute);font-size:12px}.msend b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.msend .mi{font-size:18px;color:var(--mute)}
 .mtab{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px;margin:4px 0}.mtab th{font-weight:500;color:var(--mute);font-size:12px;padding:6px 2px;text-align:center;border-bottom:1px solid var(--line)}.mtab td{padding:8px 2px;border-bottom:1px solid var(--line);text-align:center;vertical-align:middle}.mtab th:first-child,.mtab td:first-child{text-align:left}
 .mtab input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--ink)}.mtab .ml{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mx{border:0;background:none;min-height:0;padding:0 6px;font-size:18px;color:var(--mute)}
@@ -262,7 +270,7 @@ function ruta(){const h=location.hash.slice(1),rest=h.split('-').slice(1).join('
 function render(){
   const[r,arg]=ruta();
   document.querySelectorAll('#nav a').forEach(a=>{a.classList.toggle('on',a.dataset.r===(r==='equipo'?'panel':r));a.hidden=cliVista()&&!['devolver','entrar'].includes(a.dataset.r);if(a.dataset.r==='entrar')a.textContent=rol==='encargado'?'Cuenta':'Encargado'});
-  $('#app').classList.toggle('solo',r!=='panel');
+  $('#app').classList.toggle('solo',r!=='panel');$('#app').classList.toggle('ancho',r==='registro');
   $('#fab').hidden=r!=='panel';
   if(r==='panel'&&rol!==null)rSide();
   const ae=document.activeElement;
@@ -568,6 +576,7 @@ function sConfirmar(){
 const MAIL=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const DEST=()=>(S.cor.lista||[]).map(x=>typeof x==='string'?{m:x,p:true,d:true,f:true}:x).filter(x=>x&&MAIL.test(x.m||''));
 const REMITENTE='registrocentroenvios@gmail.com';
+const lsGet=k=>{try{return localStorage.getItem('cc-'+k)}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem('cc-'+k,v)}catch(e){}};
 async function invocar(tipo,extra){
   if(!sb)return{error:'Modo de prueba: sin conexión a la nube, el correo no se envía.'};
   try{const{data,error}=await sb.functions.invoke('correo',{body:{tipo,sitio:BASE,...(extra||{})}});
@@ -611,16 +620,18 @@ const rcol=p=>p.estado==='en_uso'||p.estado==='por_revisar'?'use':(p.estado==='i
 function rRegistro(){
   const ps=Object.values(S.pre).sort((a,b)=>b.creado-a.creado);
   const L=DEST(),cb=(x,k)=>`<input type="checkbox" data-a="ctog" data-c="${esc(x.m)}" data-k="${k}" ${x[k]!==false?'checked':''} aria-label="${k==='p'?'Préstamos':k==='d'?'Devolución':'Ficha PDF'} para ${esc(x.m)}">`;
-  const h=`<div class="head"><h1>Registro</h1><p class="sum">${pl(ps.length,'préstamo','préstamos')} · toca una fila para ver las fotos de salida y devolución</p></div>
-  <section class="mcard"><h2 class="h3" style="margin:0 0 4px">Correos de envío</h2><p class="hint" style="margin:0 0 10px">Estos correos reciben siempre los avisos de préstamo, devolución y la ficha PDF que marques. La ficha se envía solo después de que la revises y toques Confirmar envío.</p>
+  const h=`<div class="head"><h1>Registro</h1><p class="sum">${pl(ps.length,'préstamo','préstamos')} · toca una fila para ver las fotos de salida y devolución</p></div>`;
+  const corBody=`<div class="mbody"><p class="hint" style="margin:0 0 10px">Estos correos reciben siempre los avisos de préstamo, devolución y la ficha PDF que marques. La ficha se envía solo después de que la revises y toques Confirmar envío.</p>
   <div class="msend"><span class="mi">✉</span><div style="min-width:0"><small>Correo que los enviará</small><b>${esc(REMITENTE)}</b></div><span class="tag ok" style="margin-left:auto">Gmail</span></div>
   <label class="f" style="margin:0">Registro de correo<div class="mrow" style="margin-top:4px"><input id="cnew" type="email" inputmode="email" placeholder="nombre@empresa.cl" aria-label="Nuevo correo"><button data-a="cadd">Agregar</button></div></label>
   <p class="err" id="cerr2"></p>
   ${L.length?`<table class="mtab"><colgroup><col style="width:40%"><col style="width:19%"><col style="width:21%"><col style="width:14%"><col style="width:6%"></colgroup><thead><tr><th>Correo</th><th>Préstamos</th><th>Devolución</th><th>Ficha PDF</th><th></th></tr></thead><tbody>${L.map(x=>`<tr><td><span class="ml" title="${esc(x.m)}">${esc(x.m)}</span></td><td>${cb(x,'p')}</td><td>${cb(x,'d')}</td><td>${cb(x,'f')}</td><td><button class="mx" data-a="cdel" data-c="${esc(x.m)}" aria-label="Quitar ${esc(x.m)}">×</button></td></tr>${S.corDel===x.m?`<tr class="mconf"><td colspan="5"><p>¿Estás segura de que quieres eliminar <b>${esc(x.m)}</b>? Dejará de recibir los correos.</p><div><button data-a="cdelno">Cancelar</button><button class="dan" data-a="cdelsi" data-c="${esc(x.m)}">Eliminar</button></div></td></tr>`:''}`).join('')}</tbody></table>`:'<p class="hint">Aún no hay correos. Agrega el primero arriba.</p>'}
-  <button class="gh" data-a="cprueba" style="font-size:14px;margin-top:6px">Enviar correo de prueba</button></section>`;
-  if(!ps.length)return h+'<p class="empty1">Aún no hay préstamos. Presta una máquina desde el panel.</p>';
-  return h+`<table class="tb stack"><thead><tr><th>Máquina</th><th>Cliente</th><th>Entregada</th><th>Devolución</th><th>Resultado</th></tr></thead><tbody>${ps.map(p=>{const m=S.maq[p.maquina];
+  <button class="gh" data-a="cprueba" style="font-size:14px;margin-top:6px">Enviar correo de prueba</button></div>`;
+  const tabla=`<table class="tb stack"><thead><tr><th>Máquina</th><th>Cliente</th><th>Entregada</th><th>Devolución</th><th>Resultado</th></tr></thead><tbody>${ps.map(p=>{const m=S.maq[p.maquina];
     return `<tr data-a="rev" data-p="${esc(p.id)}" tabindex="0"><td data-l="Máquina"><b class="mono">${esc(p.maquina)}</b> ${esc(m?m.nombre:'')}</td><td data-l="Cliente">${esc(p.cliente)}</td><td data-l="Entregada">${fFA(p.entrega)}</td><td data-l="Devolución">${fFA(p.devolucion)}</td><td data-l="Resultado"><span class="tag ${rcol(p)}">${resultado(p)}</span></td></tr>`}).join('')}</tbody></table>`;
+  const cw=Math.max(260,Math.min(560,+(lsGet('corW')||340))),cc=lsGet('corCol')==='1';
+  const cor=`<section class="mcard regcor ${cc?'col':''}" style="--cw:${cw}px"><div class="mhead"><h2 class="h3">Correos de envío <span class="mcnt">${L.length}</span></h2><button class="mtg" data-a="cortog" aria-expanded="${!cc}" aria-label="${cc?'Mostrar':'Esconder'} correos de envío">${cc?'›':'‹'}</button></div>${corBody}</section>`;
+  return h+`<div class="regwrap">${cor}<div class="regdv" id="regdv" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Arrastra para cambiar el ancho de Correos de envío"></div><div class="regtab">${ps.length?tabla:'<p class="empty1">Aún no hay préstamos. Presta una máquina desde el panel.</p>'}</div></div>`;
 }
 
 function abrir(h,label){$('#sh').innerHTML=h;$('#sh').setAttribute('aria-label',label||'Detalle');$('#ov').hidden=false;document.body.classList.add('lock');const x=$('#sh .x');if(x)x.focus()}
@@ -697,6 +708,13 @@ $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')cerrar()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ov').hidden)cerrar();if(e.key==='Enter'&&e.target.matches&&e.target.matches('tr[data-a]'))e.target.click();if(e.key==='Enter'&&e.target.id==='pcod'){const x=$('[data-a=pentrar]');if(x)x.click()}if(e.key==='Enter'&&e.target.id==='lpass'){const x=$('[data-a=login]');if(x)x.click()}});
 window.addEventListener('hashchange',()=>{window.scrollTo(0,0);if(sb&&rol==='encargado'&&!cliVista()&&(portal||!S.cargado)){portal=null;S.ready=false;render();cargarTodo();return}if(portal&&cliVista()&&maqDeHash()&&maqDeHash()!==portal.maquina)portal=null;render();intentarPortal()});
 
+(()=>{let drag=null;
+  const fijar=(el,w)=>{w=Math.max(260,Math.min(560,Math.round(w)));el.style.setProperty('--cw',w+'px');return w};
+  document.addEventListener('pointerdown',e=>{const dv=e.target.closest('#regdv');if(!dv)return;const cor=dv.previousElementSibling;if(!cor||cor.classList.contains('col'))return;drag={dv,cor,x0:e.clientX,w0:cor.getBoundingClientRect().width,w:0};dv.setPointerCapture(e.pointerId);dv.classList.add('on');e.preventDefault()});
+  document.addEventListener('pointermove',e=>{if(!drag)return;drag.w=fijar(drag.cor,drag.w0+e.clientX-drag.x0)});
+  document.addEventListener('pointerup',()=>{if(!drag)return;if(drag.w)lsSet('corW',drag.w);drag.dv.classList.remove('on');drag=null});
+  document.addEventListener('keydown',e=>{const dv=e.target.closest&&e.target.closest('#regdv');if(!dv||(e.key!=='ArrowLeft'&&e.key!=='ArrowRight'))return;const cor=dv.previousElementSibling;const w=fijar(cor,cor.getBoundingClientRect().width+(e.key==='ArrowRight'?20:-20));lsSet('corW',w);e.preventDefault()});
+})();
 document.addEventListener('change',async e=>{const b=e.target;if(!b||b.dataset.a!=='ctog')return;const c=b.dataset.c,k=b.dataset.k;b.blur();await put('config','correos',{...S.cor,lista:DEST().map(x=>x.m===c?{...x,[k]:b.checked}:x)});toast(b.checked?'Activado':'Desactivado')});
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-a]');if(!b||b.tagName==='INPUT')return;
@@ -765,6 +783,7 @@ document.addEventListener('click',async e=>{
   case 'cadd':{const i=$('#cnew'),v=((i&&i.value)||'').trim().toLowerCase(),ce=$('#cerr2');if(!MAIL.test(v)){if(ce)ce.textContent='Escribe un correo válido.';break}
     if(DEST().some(x=>x.m===v)){if(ce)ce.textContent='Ese correo ya está en la lista.';break}
     await put('config','correos',{...S.cor,lista:[...DEST(),{m:v,p:true,d:true,f:true}]});toast('Correo agregado');break}
+  case 'cortog':lsSet('corCol',lsGet('corCol')==='1'?'0':'1');render();break;
   case 'cdel':S.corDel=c;render();break;
   case 'cdelno':S.corDel=null;render();break;
   case 'cdelsi':{S.corDel=null;await put('config','correos',{...S.cor,lista:DEST().filter(x=>x.m!==c)});toast('Se eliminó '+c);break}
