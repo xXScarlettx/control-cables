@@ -1,5 +1,7 @@
-// Función "correo": envía los correos de Control de cables a través de Brevo.
-// Secretos necesarios en Supabase: BREVO_API_KEY (la clave de Brevo).
+// Función "correo": envía los correos de Control de cables.
+// Opción A (recomendada): tu Gmail con Google Apps Script.
+//   Secretos en Supabase: GMAIL_SCRIPT_URL (URL de la aplicación web) y GMAIL_SECRETO (la misma frase del script).
+// Opción B: Brevo. Secreto en Supabase: BREVO_API_KEY.
 // SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY los pone Supabase solo.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -25,34 +27,52 @@ const caja = (titulo: string, cuerpo: string) =>
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   try {
-    const key = Deno.env.get("BREVO_API_KEY");
-    if (!key) return json({ error: "Falta configurar el servicio de correos (BREVO_API_KEY en Supabase)." });
+    const gUrl = Deno.env.get("GMAIL_SCRIPT_URL") || "";
+    const gSec = Deno.env.get("GMAIL_SECRETO") || "";
+    const key = Deno.env.get("BREVO_API_KEY") || "";
+    const usaGmail = gUrl.startsWith("https://script.google.com/");
+    if (!usaGmail && !key) return json({ error: "Falta configurar el envío: GMAIL_SCRIPT_URL y GMAIL_SECRETO en Supabase." });
     const db = createClient(Deno.env.get("SUPABASE_URL")!, (Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || Deno.env.get("SB_SECRET_KEY"))!);
     const b = await req.json();
     const tipo = String(b.tipo || "");
 
     // ¿Quién llama? Todo menos el aviso de devolución lo puede pedir solo un encargado.
-    let encargado = false;
+    let encargado = false, motivo = "sin sesión";
     const tok = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
-    if (tok) {
-      const { data } = await db.auth.getUser(tok);
+    if (tok && tok.split(".").length === 3) {
+      const { data, error } = await db.auth.getUser(tok);
       if (data?.user) {
         const r = await db.from("encargados").select("user_id").eq("user_id", data.user.id).maybeSingle();
         encargado = !!r.data;
-      }
+        motivo = r.error ? "error al leer encargados: " + r.error.message : encargado ? "" : "la cuenta no es encargada";
+      } else motivo = "sesión no válida: " + (error?.message || "");
     }
-    if (tipo !== "aviso_devolucion" && !encargado) return json({ error: "Solo el encargado puede enviar correos." }, 403);
+    if (tipo !== "aviso_devolucion" && !encargado) return json({ error: "Solo el encargado puede enviar correos (" + motivo + ")." }, 403);
 
     const cfgR = await db.from("config").select("valor").eq("clave", "correos").maybeSingle();
     const cfg = (cfgR.data?.valor || {}) as { lista?: string[]; remitente?: string; nombre?: string };
     const lista = (cfg.lista || []).filter((x) => MAIL.test(x));
     const remitente = cfg.remitente || "";
-    if (!MAIL.test(remitente)) return json({ error: "Falta el correo remitente en Registro → Correos de envío." });
+    if (!usaGmail && !MAIL.test(remitente)) return json({ error: "Falta el correo remitente en Registro → Correos de envío." });
 
     const enviar = async (para: string[], asunto: string, html: string, adjunto?: { name: string; content: string }) => {
       let n = 0;
       const errs: string[] = [];
       for (const to of [...new Set(para)].filter((x) => MAIL.test(x))) {
+        if (usaGmail) {
+          const r = await fetch(gUrl, {
+            method: "POST",
+            headers: { "content-type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ secreto: gSec, para: to, asunto, html, nombre: cfg.nombre || "Control de cables", adjunto: adjunto || null }),
+            redirect: "follow",
+          });
+          const t = await r.text();
+          let o: { ok?: boolean; error?: string } = {};
+          try { o = JSON.parse(t); } catch { o = { error: "El script de Gmail no respondió bien. ¿Lo publicaste como aplicación web para 'Cualquier persona'?" }; }
+          if (o.ok) n++;
+          else errs.push(`${to}: ${o.error || t.slice(0, 160)}`);
+          continue;
+        }
         const r = await fetch("https://api.brevo.com/v3/smtp/email", {
           method: "POST",
           headers: { "api-key": key, "content-type": "application/json", accept: "application/json" },
@@ -71,7 +91,9 @@ Deno.serve(async (req) => {
     };
 
     if (tipo === "prueba") {
-      const r = await enviar(lista.length ? lista : [remitente], "Prueba de Control de cables",
+      const para = lista.length ? lista : (MAIL.test(remitente) ? [remitente] : []);
+      if (!para.length) return json({ error: "Agrega al menos un correo en la lista para la prueba." });
+      const r = await enviar(para, "Prueba de Control de cables",
         caja("Correo de prueba", "<p>Si te llegó este correo, los envíos automáticos funcionan.</p>"));
       return r.n ? json({ ok: true, enviados: r.n, errores: r.errs }) : json({ error: r.errs.join(" · ") || "No se envió nada." });
     }
