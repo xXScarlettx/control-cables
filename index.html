@@ -255,7 +255,7 @@ const pl=(n,a,b)=>n+' '+(n===1?a:b);
 const items=m=>[{code:m.code,nombre:'Máquina completa'},...(m.cables||[]).map(c=>({code:c.code,nombre:c.nombre}))];
 const GEN='Foto general de los 6 cables',gCode=m=>m.code+'-G',esG=c=>/-G$/.test(c||'');
 const fotoItems=m=>[...items(m),{code:gCode(m),nombre:GEN}];
-const cablesReg=m=>[...(m.cables||[]).map(c=>({code:c.code,nombre:c.nombre})),{code:gCode(m),nombre:GEN}];
+const cablesReg=m=>[{code:m.code,nombre:'Máquina completa'},...(m.cables||[]).map(c=>({code:c.code,nombre:c.nombre})),{code:gCode(m),nombre:GEN}];
 
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3600)}
 function banner(m){const b=$('#banner');b.textContent=m||'';b.hidden=!m}
@@ -361,14 +361,14 @@ function repaintCaps(){if(!SS||!SS.items)return;const el=$((SS.kind==='sal'?'#sh
 const VISOR='<div class="visor" aria-hidden="true"><i></i><i></i><i></i><i></i><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM5 5v3h3V5zM14 3h7v7h-7zM16 5v3h3V5zM3 14h7v7H3zM5 16v3h3v-3zM14 14h3v3h-3zM18 18h3v3h-3zM14 18h3v3h-3zM18 14h3v3h-3z" fill="currentColor" fill-rule="evenodd"/></svg></div>';
 function fotosDe(){
   if(!SS)return null;
-  if(SS.kind==='reg'){const p=S.pre[SS.pid],m=p&&S.maq[p.maquina];if(!m)return null;return{m,p,its:cablesReg(m).map((c,k)=>({...c,n:esG(c.code)?'G':k+1})),fotos:p.regreso||{}}}
+  if(SS.kind==='reg'){const p=S.pre[SS.pid],m=p&&S.maq[p.maquina];if(!m)return null;return{m,p,its:cablesReg(m).map((c,k)=>({...c,n:c.code===m.code?'M':esG(c.code)?'G':k})),fotos:p.regreso||{}}}
   const m=S.maq[SS.code];if(!m)return null;
   return{m,its:fotoItems(m).map((x,k)=>({...x,n:esG(x.code)?'G':k?k:'M'})),fotos:SS.kind==='ficha'?(m.ref||{}):(SS.fotos||{})};
 }
 const scopeFotos=()=>SS&&SS.kind==='sal'?'#sh':'#main';
 const ALT=c=>`<button class="gh" data-a="sacar" data-c="${esc(c)}" style="font-size:14px">¿No funciona el escáner? Sacar foto con la cámara</button>`;
 function etapa(){
-  const F=fotosDe();if(!F)return '';const{its,fotos}=F,st=SS.stage,c=its.find(x=>x.code===st.code),pend=its.filter(x=>!fotos[x.code]),sig=pend[0],soloCables=SS.kind==='reg';
+  const F=fotosDe();if(!F)return '';const{its,fotos}=F,st=SS.stage,c=its.find(x=>x.code===st.code),pend=its.filter(x=>!fotos[x.code]),sig=pend[0],soloCables=false;
   const fin=SS.kind==='reg'?'Ya puedes enviar la devolución.':SS.kind==='sal'?'Ya puedes confirmar la entrega.':'El equipo ya se puede prestar.';
   if(st.k==='ocupado')return '<p class="stt">Revisando la foto…</p><p class="hint">Buscando el código QR de la etiqueta.</p>'+VISOR;
   if(st.k==='listo'&&c){const u=fotos[c.code]&&okUrl(fotos[c.code].url);
@@ -653,7 +653,7 @@ function rEntrar(){
 }
 function sConfirmar(){
   if(!SS||SS.kind!=='reg')return;const p=S.pre[SS.pid],m=p&&S.maq[p.maquina];if(!m)return;const cabs=cablesReg(m),rg=p.regreso||{},falta=cabs.filter(c=>!rg[c.code]),cli=cliVista();
-  abrir(`<div class="shh"><h2>${cli?'¿Confirmar estado?':'¿Ingresar estado?'}</h2>${X}</div><p class="sub">${falta.length?`Falta la foto de ${pl(falta.length,'cable','cables')}. Vuelve y escanéalos para poder ${cli?'enviar':'ingresar el estado'}.`:`Revisa las ${cabs.length} fotos deslizando hacia abajo. ${cli?'Al confirmar el estado se le envía todo al encargado.':'Al ingresar el estado podrás revisarlo y dar el OK.'}`}</p>
+  abrir(`<div class="shh"><h2>${cli?'¿Confirmar estado?':'¿Ingresar estado?'}</h2>${X}</div><p class="sub">${falta.length?`${falta.length===1?'Falta':'Faltan'} ${pl(falta.length,'foto','fotos')}: ${falta.map(c=>c.nombre).join(', ')}. Vuelve y sácalas para poder ${cli?'enviar':'ingresar el estado'}.`:`Revisa las ${cabs.length} fotos deslizando hacia abajo. ${cli?'Al confirmar el estado se le envía todo al encargado.':'Al ingresar el estado podrás revisarlo y dar el OK.'}`}</p>
   <div class="cfl">${cabs.map((c,k)=>{const u=rg[c.code]&&okUrl(rg[c.code].url);return `<div class="cfi"><div class="cft"><span class="num">${k+1}</span><b>${esc(c.nombre)}</b><span class="mono">${esc(c.code)}</span></div>${u?`<img src="${esc(u)}" alt="Foto de ${esc(c.nombre)}" loading="lazy">`:rg[c.code]?'<div class="cfx" style="color:var(--ok);background:var(--okbg)">✓ Foto guardada</div>':'<div class="cfx">Falta la foto</div>'}</div>`}).join('')}</div>
   <p class="err" id="cferr"></p><div class="shf" id="cfpie"><button data-a="cerrar">Volver</button><button class="pri" data-a="calidad" ${falta.length?'disabled':''}>${cli?'Confirmar estado':'Ingresar estado'}</button></div>
   <div class="qov" id="qbox" hidden data-a="calno"><div class="qbox" role="alertdialog" aria-modal="true" aria-labelledby="qtxt"><svg class="qic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="19" cy="5" r="4" fill="var(--acc)"/><path d="M19 3.4v2.2M19 7v.1" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>
