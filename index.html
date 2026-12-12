@@ -47,11 +47,11 @@ input,textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border-r
 .app{display:grid;grid-template-columns:240px minmax(0,1fr);gap:24px;padding:20px max(3vw,16px) 104px;max-width:1340px;margin:0 auto}.app.solo{grid-template-columns:minmax(0,1fr);max-width:860px}.app.solo .side{display:none}.app.solo.ancho{max-width:1340px}
 .app:not(.solo){max-width:none;margin:0;padding-left:16px;padding-right:max(3vw,16px)}
 .side{position:sticky;top:84px;align-self:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;min-height:calc(100vh - 130px)}
-.who{display:flex;align-items:center;gap:12px}.who b{display:block;font-weight:600}.who small{color:var(--mute);font-size:13px}
+.who{display:flex;align-items:center;gap:12px;min-width:0}.who>div{min-width:0}.who b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.who b{display:block;font-weight:600}.who small{color:var(--mute);font-size:13px}
 .av{width:52px;height:52px;border-radius:50%;background:var(--bg);display:grid;place-items:center;overflow:hidden;font-weight:600;flex:none}.av img{width:100%;height:100%;object-fit:cover}
 .lbl{font-size:13px;color:var(--mute);margin:8px 0 0}
 .fil{display:flex;flex-direction:column;gap:4px}.fil button{justify-content:flex-start;border-color:transparent;background:none;padding:0 10px;font-weight:400}.fil button.on{background:var(--bg);font-weight:500}.fil em{margin-left:auto;font-style:normal;color:var(--mute);font-size:13px}
-.fd{width:10px;height:10px;border-radius:50%;background:var(--line);flex:none}.fd-uso{background:var(--used)}.fd-vence{background:#f08a24}.fd-baja{background:#3a3d42}.fd-libre{background:var(--okd)}.fd-prob{background:var(--badd)}.fd-todas{background:#fff;box-shadow:inset 0 0 0 1.5px #8a9099}
+.fd{width:10px;height:10px;border-radius:50%;background:var(--line);flex:none}.fd-uso{background:var(--used)}.fd-vence{background:#f08a24}.fd-baja{background:light-dark(#3a3d42,#8a9099)}.fd-libre{background:var(--okd)}.fd-prob{background:var(--badd)}.fd-todas{background:#fff;box-shadow:inset 0 0 0 1.5px #8a9099}
 .sideb{margin-top:auto;display:flex;flex-direction:column;gap:8px}
 .head{display:flex;align-items:baseline;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;margin-bottom:14px}
 h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0;font-weight:600;letter-spacing:-.01em;text-wrap:balance}
