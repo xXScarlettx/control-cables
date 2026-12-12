@@ -131,6 +131,10 @@ dl{margin:0;display:grid;gap:2px;font-size:14px}dl div{display:flex;justify-cont
 .regdv{width:18px;flex:none;align-self:stretch;min-height:200px;cursor:col-resize;position:relative;touch-action:none;outline:none}.regdv::after{content:"";position:absolute;left:7px;top:60px;width:4px;height:56px;border-radius:2px;background:var(--line);transition:background .15s}.regdv:hover::after,.regdv.on::after,.regdv:focus-visible::after{background:var(--ink)}
 .regcor.col+.regdv{pointer-events:none}.regcor.col+.regdv::after{display:none}.regtab{flex:1;min-width:0}.regtab .tb{margin-top:0}}
 .msend{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0 0 12px}.msend small{display:block;color:var(--mute);font-size:12px}.msend b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.msend .mi{font-size:18px;color:var(--mute)}
+.mest{margin-left:auto;display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 12px;border-radius:999px;font-size:13px;font-weight:700;border:0;cursor:pointer;flex:none}.mest .md{width:9px;height:9px;border-radius:50%;background:currentColor}
+.mest.e-on{background:var(--okbg);color:var(--ok)}.mest.e-on .md{box-shadow:0 0 0 0 currentColor;animation:mpul 1.8s infinite}.mest.e-off{background:light-dark(#fde7e5,#3a1a18);color:var(--bad)}.mest.e-chk{background:light-dark(#fff4d1,#3a3010);color:var(--use)}.mest.e-chk .md{animation:mblink 1s infinite}
+@keyframes mpul{0%{box-shadow:0 0 0 0 color-mix(in srgb,currentColor 55%,transparent)}70%{box-shadow:0 0 0 6px transparent}100%{box-shadow:0 0 0 0 transparent}}@keyframes mblink{50%{opacity:.25}}
+.mestx{margin:-6px 0 12px;font-size:13px;color:var(--bad)}.mestx.ok{color:var(--ok)}.mestx small{color:var(--mute)}
 .mtab{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px;margin:4px 0}.mtab th{font-weight:500;color:var(--mute);font-size:12px;padding:6px 2px;text-align:center;border-bottom:1px solid var(--line)}.mtab td{padding:8px 2px;border-bottom:1px solid var(--line);text-align:center;vertical-align:middle}.mtab th:first-child,.mtab td:first-child{text-align:left}
 .mtab input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--ink)}.mtab .ml{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mx{border:0;background:none;min-height:0;padding:0 6px;font-size:18px;color:var(--mute)}
 .mconf td{background:var(--badbg);text-align:left!important;padding:10px!important}.mconf p{margin:0 0 8px;color:var(--bad);font-size:14px}.mconf div{display:flex;gap:8px;justify-content:flex-end}
@@ -664,6 +668,9 @@ const MAIL=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const DEST=()=>(S.cor.lista||[]).map(x=>typeof x==='string'?{m:x,p:true,r:true,d:true,f:true}:x).filter(x=>x&&MAIL.test(x.m||''));
 const REMITENTE='registrocentroenvios@gmail.com';
 const lsGet=k=>{try{return localStorage.getItem('cc-'+k)}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem('cc-'+k,v)}catch(e){}};
+async function comprobarCorreo(forzar){if(S.mest&&S.mest.e==='chk'&&!forzar)return;if(S.mest&&!forzar&&Date.now()-S.mest.at<5*60e3)return;S.mest={e:'chk',at:Date.now()};render();
+  const r=await invocar('estado',{});const d=new Date(),t=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  S.mest=r&&r.estado==='online'?{e:'on',at:Date.now(),t}:{e:'off',at:Date.now(),m:(r&&(r.motivo||r.error))||'sin respuesta'};render()}
 async function invocar(tipo,extra){
   if(!sb)return{error:'Modo de prueba: sin conexión a la nube, el correo no se envía.'};
   try{const{data,error}=await sb.functions.invoke('correo',{body:{tipo,sitio:BASE,...(extra||{})}});
@@ -713,12 +720,12 @@ function sCodigo(id){
 }
 function resultado(p){if(p.estado==='en_uso')return 'En uso';if(p.estado==='por_revisar')return 'Por revisar';if(p.estado==='incidencia')return 'Incidencia abierta';if(p.resultado==='incidencia')return 'Incidencia resuelta';return p.atraso?'Conforme, con atraso':'Conforme'}
 const rcol=p=>p.estado==='en_uso'||p.estado==='por_revisar'?'use':(p.estado==='incidencia'||p.resultado==='incidencia'||p.atraso)?'bad':'ok';
-function rRegistro(){
+function rRegistro(){if(rol==='encargado'&&!S.mest)setTimeout(()=>comprobarCorreo(false),0);
   const ps=Object.values(S.pre).sort((a,b)=>b.creado-a.creado);
   const L=DEST(),cb=(x,k)=>`<input type="checkbox" data-a="ctog" data-c="${esc(x.m)}" data-k="${k}" ${x[k]!==false?'checked':''} aria-label="${k==='p'?'Préstamos':k==='r'?'Recordatorio 1 día antes':k==='d'?'Devolución':'Ficha PDF'} para ${esc(x.m)}">`;
   const h=`<div class="head"><h1>Registro</h1><p class="sum">${pl(ps.length,'préstamo','préstamos')} · toca una fila para ver las fotos de salida y devolución</p></div>`;
   const corBody=`<div class="mbody"><p class="hint" style="margin:0 0 10px">Estos correos reciben los avisos que marques: préstamo, recordatorio 1 día antes de la devolución, devolución y ficha PDF. Quien recibe el equipo también recibe el aviso de préstamo y el recordatorio, si dejaste su correo. La ficha se envía solo después de que la revises y toques Confirmar envío.</p>
-  <div class="msend"><span class="mi">✉</span><div style="min-width:0"><small>Correo que los enviará</small><b>${esc(REMITENTE)}</b></div><span class="tag ok" style="margin-left:auto">Gmail</span></div>
+  <div class="msend"><span class="mi">✉</span><div style="min-width:0"><small>Correo que los enviará</small><b>${esc(REMITENTE)}</b></div><button class="mest e-${S.mest?S.mest.e:'chk'}" data-a="mestado" title="Toca para comprobar de nuevo" aria-live="polite"><span class="md"></span>${!S.mest||S.mest.e==='chk'?'Comprobando…':S.mest.e==='on'?'Online':'Offline'}</button></div>${S.mest&&S.mest.e==='off'?`<p class="mestx">No responde: no se podrán enviar los correos.${S.mest.m?' <small>('+esc(S.mest.m)+')</small>':''}</p>`:S.mest&&S.mest.e==='on'?`<p class="mestx ok">Responde bien: los correos se pueden enviar.${S.mest.t?' <small>Comprobado a las '+S.mest.t+'</small>':''}</p>`:''}
   <label class="f" style="margin:0">Registro de correo<div class="mrow" style="margin-top:4px"><input id="cnew" type="email" inputmode="email" placeholder="nombre@empresa.cl" aria-label="Nuevo correo"><button data-a="cadd">Agregar</button></div></label>
   <p class="err" id="cerr2"></p>
   ${L.length?`<table class="mtab"><colgroup><col style="width:34%"><col style="width:16%"><col style="width:17%"><col style="width:16%"><col style="width:11%"><col style="width:6%"></colgroup><thead><tr><th>Correo</th><th>Préstamos</th><th title="Aviso 1 día antes de la fecha de devolución">Aviso<br>1 día antes</th><th>Devolución</th><th>Ficha PDF</th><th></th></tr></thead><tbody>${L.map(x=>`<tr><td><span class="ml" title="${esc(x.m)}">${esc(x.m)}</span></td><td>${cb(x,'p')}</td><td>${cb(x,'r')}</td><td>${cb(x,'d')}</td><td>${cb(x,'f')}</td><td><button class="mx" data-a="cdel" data-c="${esc(x.m)}" aria-label="Quitar ${esc(x.m)}">×</button></td></tr>${S.corDel===x.m?`<tr class="mconf"><td colspan="5"><p>¿Estás segura de que quieres eliminar <b>${esc(x.m)}</b>? Dejará de recibir los correos.</p><div><button data-a="cdelno">Cancelar</button><button class="dan" data-a="cdelsi" data-c="${esc(x.m)}">Eliminar</button></div></td></tr>`:''}`).join('')}</tbody></table>`:'<p class="hint">Aún no hay correos. Agrega el primero arriba.</p>'}
@@ -934,6 +941,7 @@ document.addEventListener('click',async e=>{
   case 'dficha':cerrar();location.hash='equipo-'+b.dataset.c;break;
   case 'nomno':{if(b.id==='nomq'&&e.target!==b)break;const q=$('#nomq');if(q)q.hidden=true;const f=$('#fmail');if(f)f.focus();break}
   case 'nomsi':{const q=$('#nomq');if(q)q.hidden=true;if(SS)SS.sinMail=true;const t=document.querySelector('#sh [data-a=entregar]');if(t)t.click();break}
+  case 'mestado':comprobarCorreo(true);break;
   case 'calidad':{const q=$('#qbox');if(q){q.hidden=false;const ok=q.querySelector('[data-a=confirmar]');if(ok)ok.focus()}break}
   case 'calno':{if(b.id==='qbox'&&e.target!==b)break;const q=$('#qbox');if(q)q.hidden=true;break}
   case 'mcod':sCorreoCod(pid);break;
