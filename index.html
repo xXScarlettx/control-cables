@@ -28,6 +28,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 input,textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script>try{var t=localStorage.getItem('cc-tema');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="maq" viewBox="0 0 120 80"><rect x="16" y="12" width="70" height="48" rx="7" fill="currentColor" opacity=".16"/><rect x="16" y="12" width="70" height="48" rx="7" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="26" y="21" width="28" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="71" cy="28.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><g fill="currentColor"><circle cx="28" cy="48" r="2.6"/><circle cx="37" cy="48" r="2.6"/><circle cx="46" cy="48" r="2.6"/><circle cx="55" cy="48" r="2.6"/><circle cx="64" cy="48" r="2.6"/><circle cx="73" cy="48" r="2.6"/><rect x="22" y="60" width="9" height="6" rx="1"/><rect x="71" y="60" width="9" height="6" rx="1"/></g><path d="M73 48c0 10 8 14 18 14s14 6 22 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></symbol></svg>
@@ -36,16 +37,18 @@ input,textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border-r
 .top{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;padding:12px max(3vw,16px);background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
 .brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px}
 .logo{width:26px;height:26px;border-radius:7px;background:var(--btn);position:relative;flex:none}.logo::after{content:"";position:absolute;width:8px;height:8px;border-radius:50%;background:var(--acc);right:5px;top:5px}
-#nav{display:flex;gap:4px;flex-wrap:wrap}#nav a{padding:10px 14px;border-radius:10px;color:var(--mute);text-decoration:none;font-weight:500;font-size:15px}#nav a.on{background:var(--bg);color:var(--ink)}
+#nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+.tema{width:40px;height:40px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;flex:none;transition:transform .2s}.tema:hover{transform:rotate(-15deg)}.tema svg{width:20px;height:20px}
+@media(max-width:760px){.top{position:sticky;padding-right:60px}.tema{position:absolute;right:12px;top:8px}}.tema .ico-luna{display:none}.oscuro .tema .ico-sol{display:none}.oscuro .tema .ico-luna{display:block}#nav a{padding:10px 14px;border-radius:10px;color:var(--mute);text-decoration:none;font-weight:500;font-size:15px}#nav a.on{background:var(--bg);color:var(--ink)}
 .banner{margin:12px max(3vw,16px) 0;padding:10px 14px;border-radius:10px;background:var(--usebg);color:var(--use);font-size:14px}
 </style>
 <header class="top"><div class="brand"><span class="logo"></span>Control de cables</div>
-<nav id="nav" aria-label="Secciones"><a href="#panel" data-r="panel">Panel</a><a href="#devolver" data-r="devolver">Devolver</a><a href="#registro" data-r="registro">Registro</a><a href="#flujo" data-r="flujo">Flujo</a><a href="#perfiles" data-r="perfiles">Perfiles</a><a href="#entrar" data-r="entrar">Encargado</a></nav></header>
+<nav id="nav" aria-label="Secciones"><a href="#panel" data-r="panel">Panel</a><a href="#devolver" data-r="devolver">Devolver</a><a href="#registro" data-r="registro">Registro</a><a href="#flujo" data-r="flujo">Flujo</a><a href="#perfiles" data-r="perfiles">Perfiles</a><a href="#entrar" data-r="entrar">Encargado</a></nav><button class="tema" id="tema" type="button" aria-label="Cambiar a modo oscuro" title="Modo claro / oscuro"><svg class="ico-sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg><svg class="ico-luna" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg></button></header>
 <div id="banner" class="banner" role="status" hidden></div>
 
 <style>
 .app{display:grid;grid-template-columns:240px minmax(0,1fr);gap:24px;padding:20px max(3vw,16px) 104px;max-width:1340px;margin:0 auto}.app.solo{grid-template-columns:minmax(0,1fr);max-width:860px}.app.solo .side{display:none}.app.solo.ancho{max-width:1340px}
-.app:not(.solo){max-width:none;margin:0;padding-left:16px;padding-right:max(3vw,16px);grid-template-columns:var(--sw,240px) minmax(0,1fr)}
+@media(min-width:761px){.app:not(.solo){max-width:none;margin:0;padding-left:16px;padding-right:max(3vw,16px);grid-template-columns:var(--sw,240px) minmax(0,1fr)}}
 .sidedv{position:absolute;top:0;right:-14px;width:16px;height:100%;cursor:col-resize;touch-action:none;outline:none;z-index:2}.sidedv::after{content:'';position:absolute;left:6px;top:50%;transform:translateY(-50%);width:4px;height:56px;border-radius:2px;background:var(--line);transition:background .15s}.sidedv:hover::after,.sidedv.on::after,.sidedv:focus-visible::after{background:var(--ink)}
 @media(max-width:760px){.sidedv{display:none}}
 .side{position:sticky;top:84px;align-self:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;min-height:calc(100vh - 130px)}
@@ -987,6 +990,10 @@ async function init(){
   const{data}=await sb.auth.getSession();await aplicarSesion(data.session);
   sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_IN'&&(!me||me.id!==(s&&s.user.id)))setTimeout(()=>aplicarSesion(s).then(()=>{if(rol==='encargado'&&location.hash==='#entrar')location.hash='panel'}),0);if(ev==='SIGNED_OUT')setTimeout(()=>aplicarSesion(null),0)});
 }
+{const html=document.documentElement,mq=matchMedia('(prefers-color-scheme: dark)'),bt=$('#tema');
+  const pinta=()=>{const d=html.dataset.theme?html.dataset.theme==='dark':mq.matches;html.classList.toggle('oscuro',d);bt.setAttribute('aria-label',d?'Cambiar a modo claro':'Cambiar a modo oscuro');bt.title=d?'Modo oscuro (toca para claro)':'Modo claro (toca para oscuro)';const mc=document.querySelector('meta[name=theme-color]');if(mc)mc.content=getComputedStyle(document.body).backgroundColor};
+  bt.addEventListener('click',()=>{const d=html.classList.contains('oscuro');html.dataset.theme=d?'light':'dark';lsSet('tema',html.dataset.theme);pinta();toast(d?'Modo claro':'Modo oscuro')});
+  mq.addEventListener&&mq.addEventListener('change',pinta);pinta()}
 init();
 }
 
