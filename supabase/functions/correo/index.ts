@@ -47,11 +47,11 @@ Deno.serve(async (req) => {
         motivo = r.error ? "error al leer encargados: " + r.error.message : encargado ? "" : "la cuenta no es encargada";
       } else motivo = "sesión no válida: " + (error?.message || "");
     }
-    if (tipo !== "aviso_devolucion" && !encargado) return json({ error: "Solo el encargado puede enviar correos (" + motivo + ")." }, 403);
+    if (tipo !== "aviso_devolucion" && tipo !== "recordatorio" && !encargado) return json({ error: "Solo el encargado puede enviar correos (" + motivo + ")." }, 403);
 
     const cfgR = await db.from("config").select("valor").eq("clave", "correos").maybeSingle();
     const cfg = (cfgR.data?.valor || {}) as { lista?: any[]; remitente?: string; nombre?: string };
-    const dest = (cfg.lista || []).map((x: any) => typeof x === "string" ? { m: x, p: true, d: true, f: true } : x)
+    const dest = (cfg.lista || []).map((x: any) => typeof x === "string" ? { m: x, p: true, r: true, d: true, f: true } : x)
       .filter((x: any) => x && MAIL.test(x.m || ""));
     const lista = dest.map((x: any) => x.m);
     const listaDe = (k: string) => dest.filter((x: any) => x[k] !== false).map((x: any) => x.m);
@@ -101,6 +101,39 @@ Deno.serve(async (req) => {
       return r.n ? json({ ok: true, enviados: r.n, errores: r.errs }) : json({ error: r.errs.join(" · ") || "No se envió nada." });
     }
 
+    // Recordatorio: lo llama el programador diario de Supabase (pg_cron). No necesita sesión porque
+    // solo avisa los préstamos que vencen mañana y marca cada uno para no repetirlo.
+    if (tipo === "recordatorio") {
+      const hoy = new Date(new Date().toLocaleString("en-US", { timeZone: "America/Santiago" }));
+      hoy.setDate(hoy.getDate() + 1);
+      const man = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, "0")}-${String(hoy.getDate()).padStart(2, "0")}`;
+      const r = await db.from("prestamos").select("*").eq("estado", "en_uso").eq("devolucion", man);
+      let total = 0;
+      const errs: string[] = [];
+      for (const q of r.data || []) {
+        if (q.envios?.recordatorio) continue;
+        const m2 = (await db.from("maquinas").select("code,nombre").eq("code", q.maquina).maybeSingle()).data || { code: q.maquina, nombre: q.maquina };
+        const eq = `${esc(m2.code)} · ${esc(m2.nombre)}`;
+        const link = String(b.sitio || "").startsWith("https://") ? `${b.sitio}#equipo-${m2.code}` : "";
+        let n = 0;
+        if (MAIL.test(q.correo || "")) {
+          const x = await enviar([q.correo], `Recordatorio: mañana devuelves ${m2.nombre || m2.code}`, caja("Mañana vence tu préstamo", `
+            <p>Hola ${esc(q.cliente)}. Te recordamos que mañana, <b>${fecha(q.devolucion)}</b>, debes devolver <b>${eq}</b>.</p>
+            <p>Para devolverlo, escanea el QR de cualquier cable${link ? ` o abre <a href="${esc(link)}">este link</a>` : ""} e ingresa tu código de préstamo.</p>`));
+          n += x.n; errs.push(...x.errs);
+        }
+        const enc = listaDe("r");
+        if (enc.length) {
+          const x = await enviar(enc, `Recordatorio: ${m2.code} se devuelve mañana`, caja("Devolución mañana",
+            `<p><b>${eq}</b>, prestada a ${esc(q.cliente)}, se devuelve mañana <b>${fecha(q.devolucion)}</b>.</p>`));
+          n += x.n; errs.push(...x.errs);
+        }
+        if (n) await db.from("prestamos").update({ envios: { ...(q.envios || {}), recordatorio: new Date().toISOString() } }).eq("id", q.id);
+        total += n;
+      }
+      return json({ ok: true, prestamos: (r.data || []).length, enviados: total, errores: errs });
+    }
+
     // El resto de los tipos trabaja con un préstamo
     let p: Record<string, any> | null = null;
     if (tipo === "aviso_devolucion") {
@@ -133,6 +166,13 @@ Deno.serve(async (req) => {
     } else if (tipo === "aviso_prestamo") {
       res = await enviar(listaDe("p"), `Aviso: ${mq.code} prestada a ${p.cliente}`, caja("Equipo prestado",
         `<p><b>${equipo}</b> se prestó a ${esc(p.cliente)}.</p><p>Entrega: ${fecha(p.entrega)} · Devolución: ${fecha(p.devolucion)}</p>`));
+      if (MAIL.test(p.correo || "")) {
+        const x = await enviar([p.correo], `Préstamo de ${mq.nombre || mq.code}`, caja("Aviso de préstamo",
+          `<p>Hola ${esc(p.cliente)}. Se registró a tu nombre el préstamo de <b>${equipo}</b>.</p>
+           <p>Entrega: ${fecha(p.entrega)} · Devolución: <b>${fecha(p.devolucion)}</b></p>
+           <p>Un día antes de la devolución te llegará un recordatorio.</p>`));
+        res = { n: res.n + x.n, errs: [...res.errs, ...x.errs] };
+      }
     } else if (tipo === "aviso_devolucion") {
       res = await enviar(listaDe("d"), `Aviso: ${mq.code} devuelta, por revisar`, caja("Equipo devuelto",
         `<p>${esc(p.cliente)} devolvió <b>${equipo}</b>. Falta que el encargado revise las fotos y dé el OK.</p>`));
