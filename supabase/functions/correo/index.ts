@@ -50,8 +50,11 @@ Deno.serve(async (req) => {
     if (tipo !== "aviso_devolucion" && !encargado) return json({ error: "Solo el encargado puede enviar correos (" + motivo + ")." }, 403);
 
     const cfgR = await db.from("config").select("valor").eq("clave", "correos").maybeSingle();
-    const cfg = (cfgR.data?.valor || {}) as { lista?: string[]; remitente?: string; nombre?: string };
-    const lista = (cfg.lista || []).filter((x) => MAIL.test(x));
+    const cfg = (cfgR.data?.valor || {}) as { lista?: any[]; remitente?: string; nombre?: string };
+    const dest = (cfg.lista || []).map((x: any) => typeof x === "string" ? { m: x, p: true, d: true, f: true } : x)
+      .filter((x: any) => x && MAIL.test(x.m || ""));
+    const lista = dest.map((x: any) => x.m);
+    const listaDe = (k: string) => dest.filter((x: any) => x[k] !== false).map((x: any) => x.m);
     const remitente = cfg.remitente || "";
     if (!usaGmail && !MAIL.test(remitente)) return json({ error: "Falta el correo remitente en Registro → Correos de envío." });
 
@@ -128,15 +131,15 @@ Deno.serve(async (req) => {
         <p>Entrega: ${fecha(p.entrega)} · Devolución: <b>${fecha(p.devolucion)}</b></p>
         <p>Para devolverlo, escanea el QR de cualquier cable${link ? ` o abre <a href="${esc(link)}">este link</a>` : ""} e ingresa el código.</p>`));
     } else if (tipo === "aviso_prestamo") {
-      res = await enviar(lista, `Aviso: ${mq.code} prestada a ${p.cliente}`, caja("Equipo prestado",
+      res = await enviar(listaDe("p"), `Aviso: ${mq.code} prestada a ${p.cliente}`, caja("Equipo prestado",
         `<p><b>${equipo}</b> se prestó a ${esc(p.cliente)}.</p><p>Entrega: ${fecha(p.entrega)} · Devolución: ${fecha(p.devolucion)}</p>`));
     } else if (tipo === "aviso_devolucion") {
-      res = await enviar(lista, `Aviso: ${mq.code} devuelta, por revisar`, caja("Equipo devuelto",
+      res = await enviar(listaDe("d"), `Aviso: ${mq.code} devuelta, por revisar`, caja("Equipo devuelto",
         `<p>${esc(p.cliente)} devolvió <b>${equipo}</b>. Falta que el encargado revise las fotos y dé el OK.</p>`));
     } else if (tipo === "ficha") {
       const pdf = String(b.pdf || "");
       if (!pdf || pdf.length > 14_000_000) return json({ error: "Falta el PDF o es demasiado grande." });
-      const para = [...lista, ...(MAIL.test(p.correo || "") && b.incluirCliente !== false ? [p.correo] : [])];
+      const para = [...listaDe("f"), ...(MAIL.test(p.correo || "") && b.incluirCliente !== false ? [p.correo] : [])];
       if (!para.length) return json({ error: "No hay correos a quién enviar." });
       const est = p.estado === "incidencia" ? "con una incidencia abierta" : p.resultado === "incidencia" ? "con una incidencia resuelta" : "conforme";
       res = await enviar(para, `Ficha del préstamo ${mq.code} · ${p.cliente}`, caja("Ficha del préstamo", `
