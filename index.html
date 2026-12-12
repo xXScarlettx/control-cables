@@ -103,6 +103,8 @@ html.vfoto .apin{background-attachment:scroll!important}
 .mini.vfo{background:linear-gradient(rgba(4,14,32,.35),rgba(4,14,32,.35)),var(--fotomini,linear-gradient(135deg,#3a6fc0,#b8901d)) center/cover}.mini.vfo .msd,.mini.vfo .mcd{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.3)}
 .swo.prev{outline:2px dashed var(--mute);outline-offset:2px}
 @media(max-width:860px){.apg{grid-template-columns:minmax(0,1fr)}.apR{position:static;order:-1}.apgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mcard.eqbox{margin:18px 0 6px;padding:18px}.eqbox .h2{margin-top:22px}.eqbox .links .lk input{min-width:0}
+html.vidrio .eqbox{background:light-dark(#ffffff,#0b1424)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 html.vidrio .regcor{background:light-dark(#ffffff,#0b1424)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}html.vidrio .regcor .mtab .ml{color:var(--ink)}
 html.vidrio .sh .shf{background:transparent!important;backdrop-filter:none;border-top-color:light-dark(rgba(10,42,82,.12),rgba(255,255,255,.12))}
 .estg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0 14px}
@@ -592,7 +594,8 @@ function rFicha(arg){
   ${acc?`<div class="facts">${acc}</div>`:''}
   <h2 class="h2">Fotos de registro</h2><p class="hint">Una foto de referencia de la máquina y de cada cable con su etiqueta ya pegada, más una foto general de los 6 cables juntos.</p>
   <div class="fotos">${bloqueFotos()}</div>
-  <h2 class="h2">Datos del equipo</h2>
+  <section class="mcard eqbox">
+  <h2 class="h2" style="margin-top:0">Datos del equipo</h2>
   <div class="two">${CAMPOS.map(([k,l,ph])=>`<label class="f">${l}<input data-fd="${k}" value="${esc(D.v[k]||'')}" placeholder="${ph}" autocomplete="off"></label>`).join('')}
   <label class="f" style="grid-column:1/-1">Notas<textarea data-fd="notas" rows="2" placeholder="Viene con maletín y 2 llaves">${esc(D.v.notas||'')}</textarea></label>
   <label class="f" style="grid-column:1/-1">Políticas de este equipo (opcional; si lo dejas vacío se usan las generales)<textarea data-fd="politicas" rows="2" placeholder="Devolver con el estanque vacío">${esc(D.v.politicas||'')}</textarea></label></div>
@@ -600,7 +603,7 @@ function rFicha(arg){
   <p class="err" id="ferr"></p>
   <h2 class="h2">QR y NFC</h2><p class="hint">Cada etiqueta QR lleva el link de su cable. Para usar también tarjetas NFC, escribe el mismo link en la tarjeta de cada cable como registro URL, con una app gratuita para grabar NFC (por ejemplo NFC Tools). Al escanear el QR o acercar el celular a la tarjeta se abre esta ficha, o la devolución si quien escanea es el cliente.</p>
   <div class="links">${its.map(x=>{const l=qrTexto(x.code);return `<div class="lk"><span class="mono">${esc(x.code)}</span><input readonly value="${esc(l)}" aria-label="Link de ${esc(x.code)}"><button data-a="copiar" data-l="${esc(l)}">Copiar</button></div>`}).join('')}</div>
-  <button data-a="etq" data-c="${C}" style="margin-top:6px">Ver e imprimir etiquetas QR</button>
+  <button data-a="etq" data-c="${C}" style="margin-top:6px">Ver e imprimir etiquetas QR</button></section>
   <h2 class="h2">Historial</h2>${ps.length?'<div class="list">'+ps.map(x=>`<button class="li" data-a="rev" data-p="${esc(x.id)}"><span class="d ${rcol(x)}"></span><span><b>${esc(x.cliente)}</b><small>${fFA(x.entrega)} → ${fFA(x.devolucion)}</small></span><span class="tag ${rcol(x)}" style="margin-left:auto">${resultado(x)}</span></button>`).join('')+'</div>':'<p class="hint">Todavía no se ha prestado.</p>'}
   ${!activo(m.code)&&!m.baja?`<button class="gh" data-a="baja" data-c="${C}" style="margin-top:18px">Dar de baja este equipo</button>`:''}
   <div class="savebar" id="savebar" ${D.dirty?'':'hidden'}><span>Cambios sin guardar</span><button class="pri" data-a="gdatos">Guardar datos</button></div>`;
