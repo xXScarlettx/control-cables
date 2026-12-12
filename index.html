@@ -134,8 +134,12 @@ dl{margin:0;display:grid;gap:2px;font-size:14px}dl div{display:flex;justify-cont
 @keyframes qfade{from{opacity:0}to{opacity:1}}@keyframes qpop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.06);opacity:1}100%{transform:scale(1)}}@keyframes qwig{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}.qbox p{margin:6px 0 4px;font-size:17px;font-weight:600}.qbox small{color:var(--mute);font-size:13px;display:block}.qic{width:44px;height:44px;color:var(--ink)}
 @keyframes qin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.qbox,.qov,.qic{animation:none}}
 .plock{max-width:440px;margin:24px auto}.plic{width:44px;height:44px;color:var(--ink)}.prow{display:flex;gap:8px;width:100%;margin-top:10px}.prow input{flex:1;min-width:0}
+.pacc{width:130px;text-align:right}.pbqb{color:var(--bad)}.pbqd td{color:var(--mute)}.pbic{color:var(--bad)}.pbmail{font-size:15px!important;font-weight:500;margin:0 0 6px!important;word-break:break-all;color:var(--ink)}.pbqok{background:var(--bad)!important;border-color:var(--bad)!important}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.avb{position:relative;border:0;padding:0;cursor:pointer;color:inherit;font:inherit;overflow:visible}.avb img{border-radius:50%}.avb:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.avcam{position:absolute;right:-3px;bottom:-3px;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--card);display:grid;place-items:center;border:2px solid var(--card)}.avcam svg{width:12px;height:12px}
+.avbig{width:120px;height:120px;border-radius:50%;margin:8px auto 4px;background:var(--bg);display:grid;place-items:center;overflow:hidden;font-size:40px;font-weight:600}.avbig img{width:100%;height:100%;object-fit:cover}.avpick{cursor:pointer}
 .pbar{display:flex;align-items:center;justify-content:space-between;margin:10px 0}.ptab td{word-break:break-word}
-@media(max-width:600px){.ptab thead{display:none}.ptab tr{display:block;padding:10px 12px;border-bottom:1px solid var(--line)}.tb.ptab td{display:block;padding:2px 0;border:0}.ptab td:nth-child(2)::before{content:'Ingreso: ';color:var(--mute)}.ptab td:nth-child(3)::before{content:'Último acceso: ';color:var(--mute)}}
+@media(max-width:600px){.ptab thead{display:none}.ptab tr{display:block;padding:10px 12px;border-bottom:1px solid var(--line)}.tb.ptab td{display:block;padding:2px 0;border:0}.tb.ptab td.pacc{width:auto;text-align:left;padding-top:8px}.ptab td:nth-child(2)::before{content:'Ingreso: ';color:var(--mute)}.ptab td:nth-child(3)::before{content:'Último acceso: ';color:var(--mute)}}
 .mcode{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px 14px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:12px;padding:10px 14px;margin:0 0 14px}.mcode span{color:var(--mute);font-size:14px}.mcode b{font-size:26px;letter-spacing:.06em}.mcode small{grid-column:1/-1;color:var(--mute);font-size:13px}
 .pasos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 14px;padding:0;list-style:none;counter-reset:ps}
 .pasos li{counter-increment:ps;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:13px;line-height:1.25;color:var(--mute)}.pasos li::before{content:counter(ps)". ";font-weight:600}
@@ -291,7 +295,7 @@ function render(){
 }
 function rSide(){
   const ms=Object.values(S.maq);const av=me&&okAv(me.avatarUrl);
-  $('#side').innerHTML=`<div class="who"><div class="av">${av?`<img src="${esc(av)}" alt="">`:'E'}</div><div><b>${esc((me&&me.name)||'Encargado')}</b><small>Encargado</small></div></div>
+  $('#side').innerHTML=`<div class="who"><button class="av avb" data-a="avmenu" aria-label="Cambiar tu foto">${av?`<img src="${esc(av)}" alt="">`:'E'}<span class="avcam" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.4" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></button><div><b>${esc((me&&me.name)||'Encargado')}</b><small>Encargado</small></div></div>
   <p class="lbl">Filtros</p><div class="fil">${FIL.map(([k,t])=>`<button data-a="fil" data-f="${k}" class="${S.filtro===k?'on':''}" aria-pressed="${S.filtro===k}"><span class="fd fd-${k}"></span>${t}<em>${ms.filter(m=>pasa(m,k)).length}</em></button>`).join('')}</div>
   <div class="sideb"><button data-a="pol">Políticas</button><a class="btn" href="#registro">Registro</a></div>`;
 }
@@ -547,9 +551,13 @@ function rPerfiles(){
   <div class="prow"><input id="pclave" type="password" autocomplete="off" placeholder="Contraseña" aria-label="Contraseña de perfiles"><button class="pri" data-a="pver">Ver perfiles</button></div>
   <p class="err" id="pperr" role="alert"></p></section>`;
   const L=S.perf;
-  return head+`<div class="pbar"><span class="mcnt">${L.length} ${L.length===1?'perfil':'perfiles'}</span><button data-a="pblq">Bloquear</button></div>
-  <table class="tb ptab"><thead><tr><th>Correo</th><th>Fecha de ingreso</th><th>Último acceso</th></tr></thead><tbody>${L.map(u=>`<tr><td><b>${esc(u.correo||'—')}</b>${u.encargado?' <span class="tag ok">Encargado</span>':''}</td><td>${fFH(u.ingreso)}</td><td>${fFH(u.ultimo)}</td></tr>`).join('')}</tbody></table>
-  <p class="hint">Se bloquea otra vez al salir de la página.</p>`;
+  return head+`<div class="pbar"><span class="mcnt">${L.length} ${L.length===1?'perfil':'perfiles'}</span></div>
+  <table class="tb ptab"><thead><tr><th>Correo</th><th>Fecha de ingreso</th><th>Último acceso</th><th class="pacc"><span class="sr">Acción</span></th></tr></thead><tbody>${L.map((u,i)=>`<tr class="${u.bloqueado?'pbqd':''}"><td><b>${esc(u.correo||'—')}</b>${u.encargado?' <span class="tag ok">Encargado</span>':''}${u.bloqueado?' <span class="tag bad">Bloqueado</span>':''}</td><td>${fFH(u.ingreso)}</td><td>${fFH(u.ultimo)}</td><td class="pacc">${u.encargado?'':u.bloqueado?`<button data-a="pdbq" data-i="${i}">Desbloquear</button>`:`<button class="pbqb" data-a="pbq" data-i="${i}">Bloquear</button>`}</td></tr>`).join('')}</tbody></table>
+  <p class="err" id="pberr" role="alert"></p>
+  <p class="hint">Un correo bloqueado no puede volver a ingresar a la plataforma. La lista se vuelve a tapar al salir de este apartado.</p>
+  ${S.perfBq!=null&&L[S.perfBq]?`<div class="qov" id="pbox" data-a="pbqno"><div class="qbox" role="alertdialog" aria-modal="true" aria-labelledby="pbtxt"><svg class="qic pbic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6 6l12 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+  <p id="pbtxt">¿Estás seguro de que quieres bloquear este correo?</p><p class="pbmail">${esc(L[S.perfBq].correo)}</p><small>No podrá volver a ingresar a la plataforma. Puedes desbloquearlo después.</small>
+  <div class="shf" style="margin-top:14px"><button data-a="pbqno">Cancelar</button><button class="pri pbqok" data-a="pbqsi">Aceptar</button></div></div></div>`:''}`;
 }
 function rFlujo(){
   const B=(cl,x,y,w,t,s)=>`<g class="${cl}"><rect x="${x}" y="${y}" width="${w}" height="56" rx="8"/><text class="t" x="${x+w/2}" y="${y+19}" text-anchor="middle" dominant-baseline="central">${t}</text><text class="s" x="${x+w/2}" y="${y+38}" text-anchor="middle" dominant-baseline="central">${s}</text></g>`;
@@ -658,6 +666,13 @@ function rRegistro(){
   return h+`<div class="regwrap">${cor}<div class="regdv" id="regdv" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Arrastra para cambiar el ancho de Correos de envío"></div><div class="regtab">${ps.length?tabla:'<p class="empty1">Aún no hay préstamos. Presta una máquina desde el panel.</p>'}</div></div>`;
 }
 
+function sAvatar(){const av=me&&okAv(me.avatarUrl);
+  abrir(`<div class="shh"><h2>Tu foto</h2><button class="x" data-a="cerrar" aria-label="Cerrar">×</button></div>
+  <div class="avbig">${av?`<img src="${esc(av)}" alt="Tu foto actual">`:'E'}</div>
+  <p class="sub" style="text-align:center">Es la foto que aparece junto a tu nombre en el panel.</p><p class="err" id="averr" role="alert"></p>
+  <div class="shf"><button data-a="cerrar">Volver</button>${av?'<button data-a="avquitar">Quitar foto</button>':''}<label class="btn pri avpick">Cambiar foto<input id="avfile" type="file" accept="image/*" hidden></label></div>`,'Tu foto')}
+function recortarAv(f){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const n=160,c=document.createElement('canvas');c.width=c.height=n;const k=Math.min(im.width,im.height);c.getContext('2d').drawImage(im,(im.width-k)/2,(im.height-k)/2,k,k,0,0,n,n);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.8))};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('No se pudo leer esa imagen.'))};im.src=u})}
+async function guardarAv(url){if(!S.local&&sb){const{error}=await sb.auth.updateUser({data:{avatar:url}});if(error)throw error}me.avatarUrl=url;lsSet('av',url)}
 function abrir(h,label){$('#sh').innerHTML=h;$('#sh').setAttribute('aria-label',label||'Detalle');$('#ov').hidden=false;document.body.classList.add('lock');const x=$('#sh .x');if(x)x.focus()}
 function cerrar(){$('#ov').hidden=true;$('#sh').innerHTML='';document.body.classList.remove('lock');if(SS&&SS.kind==='sal')SS=SS.prev||null}
 const X='<button class="x" data-a="cerrar" aria-label="Cerrar">×</button>';
@@ -729,8 +744,8 @@ async function procesar(file,it){
 $('#cam').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f&&S.scanIni){S.scanIni=false;return escanearInicio(f)}if(!f||!SS)return;if(SS.stage)procesarFoto(f);else if(SS.items&&SS.items[capIdx])procesar(f,SS.items[capIdx])});
 document.addEventListener('input',e=>{const t=e.target;if(S.dr&&(t.dataset.fd!==undefined||t.dataset.fc!==undefined)){if(t.dataset.fd!==undefined)S.dr.v[t.dataset.fd]=t.value;else (S.dr.c[t.dataset.fc]=S.dr.c[t.dataset.fc]||{})[t.dataset.k]=t.value;S.dr.dirty=true;const sb=$('#savebar');if(sb)sb.hidden=false;const fe=$('#ferr');if(fe)fe.textContent=''}if(t.id==='nnom')$('#nerr').textContent='';if(t.dataset.man!==undefined&&SS)SS.items[+t.dataset.man].manVal=t.value;if(t.id==='fcli'||t.type==='date'){const ce=$('#cerr');if(ce)ce.textContent=''}});
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')cerrar()});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pclave'){e.preventDefault();const b=document.querySelector('[data-a=pver]');if(b)b.click();return}if(e.key==='Escape'){const q=$('#qbox');if(q&&!q.hidden){q.hidden=true;return}}if(e.key==='Escape'&&!$('#ov').hidden)cerrar();if(e.key==='Enter'&&e.target.matches&&e.target.matches('tr[data-a]'))e.target.click();if(e.key==='Enter'&&e.target.id==='pcod'){const x=$('[data-a=pentrar]');if(x)x.click()}if(e.key==='Enter'&&e.target.id==='lpass'){const x=$('[data-a=login]');if(x)x.click()}});
-window.addEventListener('hashchange',()=>{window.scrollTo(0,0);if(location.hash!=='#perfiles')S.perf=null;if(sb&&rol==='encargado'&&!cliVista()&&(portal||!S.cargado)){portal=null;S.ready=false;render();cargarTodo();return}if(portal&&cliVista()&&maqDeHash()&&maqDeHash()!==portal.maquina)portal=null;render();intentarPortal()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pclave'){e.preventDefault();const b=document.querySelector('[data-a=pver]');if(b)b.click();return}if(e.key==='Escape'){const q=$('#qbox');if(q&&!q.hidden){q.hidden=true;return}if(S.perfBq!=null){S.perfBq=null;render();return}}if(e.key==='Escape'&&!$('#ov').hidden)cerrar();if(e.key==='Enter'&&e.target.matches&&e.target.matches('tr[data-a]'))e.target.click();if(e.key==='Enter'&&e.target.id==='pcod'){const x=$('[data-a=pentrar]');if(x)x.click()}if(e.key==='Enter'&&e.target.id==='lpass'){const x=$('[data-a=login]');if(x)x.click()}});
+window.addEventListener('hashchange',()=>{window.scrollTo(0,0);if(location.hash!=='#perfiles'){S.perf=null;S.perfClave=null;S.perfBq=null}if(sb&&rol==='encargado'&&!cliVista()&&(portal||!S.cargado)){portal=null;S.ready=false;render();cargarTodo();return}if(portal&&cliVista()&&maqDeHash()&&maqDeHash()!==portal.maquina)portal=null;render();intentarPortal()});
 
 (()=>{let drag=null;
   const fijar=(el,w)=>{w=Math.max(260,Math.min(560,Math.round(w)));el.style.setProperty('--cw',w+'px');return w};
@@ -739,7 +754,8 @@ window.addEventListener('hashchange',()=>{window.scrollTo(0,0);if(location.hash!
   document.addEventListener('pointerup',()=>{if(!drag)return;if(drag.w)lsSet('corW',drag.w);drag.dv.classList.remove('on');drag=null});
   document.addEventListener('keydown',e=>{const dv=e.target.closest&&e.target.closest('#regdv');if(!dv||(e.key!=='ArrowLeft'&&e.key!=='ArrowRight'))return;const cor=dv.previousElementSibling;const w=fijar(cor,cor.getBoundingClientRect().width+(e.key==='ArrowRight'?20:-20));lsSet('corW',w);e.preventDefault()});
 })();
-document.addEventListener('change',async e=>{const b=e.target;if(!b||b.dataset.a!=='ctog')return;const c=b.dataset.c,k=b.dataset.k;b.blur();await put('config','correos',{...S.cor,lista:DEST().map(x=>x.m===c?{...x,[k]:b.checked}:x)});toast(b.checked?'Activado':'Desactivado')});
+document.addEventListener('change',async e=>{if(e.target.id==='avfile'){const f=e.target.files&&e.target.files[0];if(!f)return;const er=$('#averr');try{er.textContent='Guardando…';await guardarAv(await recortarAv(f));cerrar();render();toast('✓ Foto actualizada')}catch(x){er.textContent='✗ '+(x.message||'No se pudo guardar la foto.')}return}
+const b=e.target;if(!b||b.dataset.a!=='ctog')return;const c=b.dataset.c,k=b.dataset.k;b.blur();await put('config','correos',{...S.cor,lista:DEST().map(x=>x.m===c?{...x,[k]:b.checked}:x)});toast(b.checked?'Activado':'Desactivado')});
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-a]');if(!b||b.tagName==='INPUT')return;
   const a=b.dataset.a,c=b.dataset.c,pid=b.dataset.p,i=b.dataset.i;
@@ -801,8 +817,16 @@ document.addEventListener('click',async e=>{
     if(S.local||!sb){er.textContent='Este apartado necesita la conexión con Supabase.';break}
     b.disabled=true;er.textContent='';const{data,error}=await sb.rpc('ver_perfiles',{clave:v});b.disabled=false;
     if(error){er.textContent=/incorrecta/i.test(error.message)?'✗ Contraseña incorrecta. Vuelve a intentarlo.':'✗ '+error.message;inp.value='';inp.focus();break}
-    S.perf=data||[];render();break}
-  case 'pblq':S.perf=null;render();break;
+    S.perf=data||[];S.perfClave=v;render();break}
+  case 'pbq':S.perfBq=+i;render();{const ok=document.querySelector('#pbox [data-a=pbqsi]');if(ok)ok.focus()}break;
+  case 'pbqno':if(b.id==='pbox'&&e.target!==b)break;S.perfBq=null;render();break;
+  case 'pbqsi':case 'pdbq':{const u=S.perf&&S.perf[a==='pdbq'?+i:S.perfBq];if(!u)break;b.disabled=true;
+    const r1=await sb.rpc('bloquear_perfil',{clave:S.perfClave,perfil:u.id,bloquear:a==='pbqsi'});S.perfBq=null;
+    if(r1.error){render();const er=$('#pberr');if(er)er.textContent='✗ '+r1.error.message;break}
+    const r2=await sb.rpc('ver_perfiles',{clave:S.perfClave});if(!r2.error)S.perf=r2.data||[];render();
+    toast(a==='pbqsi'?'✓ '+u.correo+' quedó bloqueado':'✓ '+u.correo+' puede volver a ingresar');break}
+  case 'avmenu':sAvatar();break;
+  case 'avquitar':{try{await guardarAv('');cerrar();render();toast('✓ Foto quitada')}catch(x){const er=$('#averr');if(er)er.textContent='✗ '+x.message}break}
   case 'calidad':{const q=$('#qbox');if(q){q.hidden=false;const ok=q.querySelector('[data-a=confirmar]');if(ok)ok.focus()}break}
   case 'calno':{if(b.id==='qbox'&&e.target!==b)break;const q=$('#qbox');if(q)q.hidden=true;break}
   case 'mcod':sCorreoCod(pid);break;
@@ -872,13 +896,13 @@ async function abrirPortal(maq,codigo,silencioso){
 }
 function intentarPortal(){if(!sb||!cliVista())return;const maq=maqDeHash();if(!maq||(portal&&portal.maquina===maq))return;let c=null;try{c=localStorage.getItem('cod-'+maq)}catch(e){}if(c)abrirPortal(maq,c,true)}
 async function aplicarSesion(s){
-  if(s){const r=await sb.rpc('reclamar_encargado');rol=r.data===true?'encargado':'cliente';me={id:s.user.id,name:s.user.email,avatarUrl:''}}
+  if(s){const r=await sb.rpc('reclamar_encargado');rol=r.data===true?'encargado':'cliente';me={id:s.user.id,name:s.user.email,avatarUrl:(s.user.user_metadata&&s.user.user_metadata.avatar)||''}}
   else{rol='cliente';me=null;S.maq={};S.pre={};canal&&sb.removeChannel(canal);canal=null}
   S.ready=rol!=='encargado';
   if(rol==='encargado'){suscribir();if(!cliVista())await cargarTodo();else S.ready=true}
   render();intentarPortal();
 }
-function modoLocal(){S.local=true;S.ready=true;rol='encargado';banner('Modo de prueba: falta conectar Supabase, así que los datos se pierden al cerrar la pestaña.');render()}
+function modoLocal(){S.local=true;S.ready=true;rol='encargado';if(!me)me={id:'local',name:'Encargado',avatarUrl:lsGet('av')||''};banner('Modo de prueba: falta conectar Supabase, así que los datos se pierden al cerrar la pestaña.');render()}
 async function init(){
   render();
   if(typeof supabase==='undefined'||SUPABASE_URL.startsWith('__')){modoLocal();return}
