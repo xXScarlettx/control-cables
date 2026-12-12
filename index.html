@@ -138,6 +138,9 @@ dl{margin:0;display:grid;gap:2px;font-size:14px}dl div{display:flex;justify-cont
 .avb{position:relative;border:0;padding:0;cursor:pointer;color:inherit;font:inherit;overflow:visible}.avb img{border-radius:50%}.avb:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .avcam{position:absolute;right:-3px;bottom:-3px;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--card);display:grid;place-items:center;border:2px solid var(--card)}.avcam svg{width:12px;height:12px}
 .avbig{width:120px;height:120px;border-radius:50%;margin:8px auto 4px;background:var(--bg);display:grid;place-items:center;overflow:hidden;font-size:40px;font-weight:600}.avbig img{width:100%;height:100%;object-fit:cover}.avpick{cursor:pointer}
+.mfic .mlab{font-weight:600;margin:0 0 6px}.mgrp{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 8px}.mgt{margin:0 0 6px;font-weight:500}.mgrp .hint{font-weight:400}
+.mlist{list-style:none;margin:0;padding:0}.mlist li{display:flex;align-items:center;gap:8px;padding:4px 0;word-break:break-all}.mlist li::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--ink);flex:none}.mxdel{margin-left:auto;min-height:32px;width:32px;padding:0;border:0;background:none;font-size:20px;cursor:pointer;color:var(--mute)}
+.mdl{margin:10px 0 0}.mdl div{display:flex;gap:10px;padding:3px 0;justify-content:flex-start}.mdl dt{color:var(--mute);min-width:70px;flex:none}.mdl dd{margin:0;text-align:left;overflow-wrap:anywhere;flex:1}.mfql{display:flex!important;flex-direction:column;align-items:flex-start;text-align:left;margin:8px auto 0;max-width:300px;font-size:14px}.mfql li{display:flex!important}
 .pbar{display:flex;align-items:center;justify-content:space-between;margin:10px 0}.ptab td{word-break:break-word}
 @media(max-width:600px){.ptab thead{display:none}.ptab tr{display:block;padding:10px 12px;border-bottom:1px solid var(--line)}.tb.ptab td{display:block;padding:2px 0;border:0}.tb.ptab td.pacc{width:auto;text-align:left;padding-top:8px}.ptab td:nth-child(2)::before{content:'Ingreso: ';color:var(--mute)}.ptab td:nth-child(3)::before{content:'Último acceso: ';color:var(--mute)}}
 .mcode{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px 14px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:12px;padding:10px 14px;margin:0 0 14px}.mcode span{color:var(--mute);font-size:14px}.mcode b{font-size:26px;letter-spacing:.06em}.mcode small{grid-column:1/-1;color:var(--mute);font-size:13px}
@@ -628,18 +631,27 @@ function sCorreoCod(id){
 }
 async function sCorreoFicha(id){
   const p=S.pre[id];if(!p)return;const lista=DEST().filter(x=>x.f!==false).map(x=>x.m),cli=MAIL.test(p.correo||'')?p.correo:'';
-  if(!lista.length&&!cli){toast('No hay correos configurados: agrégalos en Registro.');return}
-  CORREO={tipo:'ficha',id,blob:null};
-  abrir(`<div class="shh"><h2>Revisa la ficha antes de enviarla</h2>${X}</div><p class="sub">${esc(p.maquina)} · ${esc(p.cliente)} · revisa el PDF y luego confirma.</p>
-  <div class="mprev"><p><b>Para:</b> ${chips(lista)}${lista.length?'':'<span class="hint">sin lista fija</span>'}</p>
-  ${cli?`<label class="chk" style="margin:6px 0"><input type="checkbox" id="mcli" checked> Incluir a quien recibió: <b>${esc(cli)}</b></label>`:'<p class="hint">Este préstamo no tiene correo de quien recibe.</p>'}
-  <p><b>Asunto:</b> Ficha del préstamo ${esc(p.maquina)} · ${esc(p.cliente)}</p><p><b>Adjunto:</b> ficha-${esc(p.maquina)}-${esc(p.entrega)}.pdf</p></div>
+  const m=S.maq[p.maquina]||{},nom=m.nombre||p.maquina,fe=String(p.entrega||'').slice(0,10);
+  CORREO={tipo:'ficha',id,blob:null,extra:[],fijo:true};
+  abrir(`<div class="shh"><h2>Enviar la ficha del préstamo</h2></div><p class="sub">${esc(p.maquina)} · ${esc(p.cliente)} · revisa los correos y el PDF, y luego confirma el envío.</p>
+  <div class="mprev mfic">
+   <p class="mlab">Para</p>
+   <div class="mgrp"><p class="mgt">Correos de encargados <span class="hint">(registrados con "Ficha PDF" marcado)</span></p>${lista.length?`<ul class="mlist">${lista.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p class="hint">Ninguno marcado en Registro.</p>'}</div>
+   <div class="mgrp"><p class="mgt">Incluir a quien recibió</p>${cli?`<label class="chk"><input type="checkbox" id="mcli" checked> ${esc(cli)}</label>`:'<p class="hint">Este préstamo no tiene correo de quien recibe.</p>'}</div>
+   <div class="mgrp"><p class="mgt">¿Quieres agregar otros correos?</p><div class="prow"><input id="mxin" type="email" inputmode="email" autocomplete="off" placeholder="nombre@correo.com" aria-label="Agregar otro correo"><button data-a="mxadd">Agregar</button></div><p class="err" id="mxerr" role="alert"></p><ul class="mlist" id="mxl"></ul></div>
+   <dl class="mdl"><div><dt>Asunto</dt><dd>Ficha del préstamo del equipo ${esc(nom)}</dd></div><div><dt>Equipo</dt><dd>${esc(nom)} <span class="mono hint">${esc(p.maquina)}</span></dd></div><div><dt>Adjunto</dt><dd class="mono">ficha-${esc(p.maquina)}-${esc(fe)}.pdf</dd></div></dl>
+  </div>
   <div id="mpdf" class="mpdf"><p class="hint" style="padding:18px;text-align:center">Armando el PDF…</p></div>
-  <p class="err" id="merr2"></p><div class="shf"><button data-a="cerrar">Ahora no</button><button class="pri" data-a="mconf" disabled id="mbtn">Confirmar envío</button></div>`,'Revisar ficha');
+  <p class="err" id="merr2"></p><div class="shf"><button class="pri" data-a="mfask" disabled id="mbtn">Confirmar envío</button></div>
+  <div class="qov" id="mfq" hidden data-a="mfno"><div class="qbox" role="alertdialog" aria-modal="true" aria-labelledby="mfqt"><svg class="qic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 7l8.5 6 8.5-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="19" cy="17.5" r="4.2" fill="var(--ok)"/><path d="M17.2 17.6l1.3 1.3 2.3-2.5" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+   <p id="mfqt">¿Confirmas enviar la ficha a estos correos?</p><ul class="mlist mfql" id="mfql"></ul>
+   <div class="shf" style="margin-top:14px"><button data-a="mfno">Cancelar</button><button class="pri" data-a="mconf">Aceptar</button></div></div></div>`,'Enviar ficha');
   try{const blob=await pdfPrestamo(id);if(!CORREO||CORREO.id!==id)return;CORREO.blob=blob;const u=URL.createObjectURL(blob);const d=$('#mpdf');
-    if(d)d.innerHTML=`<iframe src="${u}#view=FitH" title="Vista previa de la ficha PDF"></iframe><a class="btn" href="${u}" target="_blank" rel="noopener" style="margin-top:8px">Abrir el PDF completo</a>`;const bt=$('#mbtn');if(bt)bt.disabled=false}
+    if(d)d.innerHTML=`<iframe src="${u}#view=FitH" title="Vista previa de la ficha PDF"></iframe><a class="btn" href="${u}" target="_blank" rel="noopener" style="margin-top:8px">Abrir</a>`;const bt=$('#mbtn');if(bt)bt.disabled=false}
   catch(e){const d=$('#mpdf');if(d)d.innerHTML='<p class="err" style="padding:12px">No se pudo armar el PDF: '+esc((e&&e.message)||'')+'</p>'}
 }
+function paraFicha(){const p=CORREO&&S.pre[CORREO.id];if(!p)return[];const l=DEST().filter(x=>x.f!==false).map(x=>x.m);if($('#mcli')&&$('#mcli').checked&&MAIL.test(p.correo||''))l.push(p.correo);return[...new Set([...l,...CORREO.extra].map(x=>x.toLowerCase()))]}
+function pintarExtra(){const l=$('#mxl');if(l)l.innerHTML=CORREO.extra.map((x,i)=>`<li>${esc(x)} <span class="tag ok">Agregado</span><button class="mxdel" data-a="mxdel" data-i="${i}" aria-label="Quitar ${esc(x)}">×</button></li>`).join('')}
 function sCodigo(id){
   const p=S.pre[id];if(!p)return;const link=BASE+'#equipo-'+p.maquina;
   const msg=`Hola ${p.cliente}. Para devolver el equipo ${p.maquina}, escanea el QR de cualquier cable (o abre ${link}) e ingresa este código: ${p.codigo}. Fecha de devolución: ${fFA(p.devolucion)}.`;
@@ -743,8 +755,8 @@ async function procesar(file,it){
 
 $('#cam').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f&&S.scanIni){S.scanIni=false;return escanearInicio(f)}if(!f||!SS)return;if(SS.stage)procesarFoto(f);else if(SS.items&&SS.items[capIdx])procesar(f,SS.items[capIdx])});
 document.addEventListener('input',e=>{const t=e.target;if(S.dr&&(t.dataset.fd!==undefined||t.dataset.fc!==undefined)){if(t.dataset.fd!==undefined)S.dr.v[t.dataset.fd]=t.value;else (S.dr.c[t.dataset.fc]=S.dr.c[t.dataset.fc]||{})[t.dataset.k]=t.value;S.dr.dirty=true;const sb=$('#savebar');if(sb)sb.hidden=false;const fe=$('#ferr');if(fe)fe.textContent=''}if(t.id==='nnom')$('#nerr').textContent='';if(t.dataset.man!==undefined&&SS)SS.items[+t.dataset.man].manVal=t.value;if(t.id==='fcli'||t.type==='date'){const ce=$('#cerr');if(ce)ce.textContent=''}});
-$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')cerrar()});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pclave'){e.preventDefault();const b=document.querySelector('[data-a=pver]');if(b)b.click();return}if(e.key==='Escape'){const q=$('#qbox');if(q&&!q.hidden){q.hidden=true;return}if(S.perfBq!=null){S.perfBq=null;render();return}}if(e.key==='Escape'&&!$('#ov').hidden)cerrar();if(e.key==='Enter'&&e.target.matches&&e.target.matches('tr[data-a]'))e.target.click();if(e.key==='Enter'&&e.target.id==='pcod'){const x=$('[data-a=pentrar]');if(x)x.click()}if(e.key==='Enter'&&e.target.id==='lpass'){const x=$('[data-a=login]');if(x)x.click()}});
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov'&&!(CORREO&&CORREO.fijo&&$('#mfq')))cerrar()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='mxin'){e.preventDefault();const b=document.querySelector('[data-a=mxadd]');if(b)b.click();return}if(e.key==='Enter'&&e.target.id==='pclave'){e.preventDefault();const b=document.querySelector('[data-a=pver]');if(b)b.click();return}if(e.key==='Escape'){const q=$('#qbox');if(q&&!q.hidden){q.hidden=true;return}if(S.perfBq!=null){S.perfBq=null;render();return}}if(e.key==='Escape'){const f=$('#mfq');if(f&&!f.hidden){f.hidden=true;return}if(CORREO&&CORREO.fijo&&f)return}if(e.key==='Escape'&&!$('#ov').hidden)cerrar();if(e.key==='Enter'&&e.target.matches&&e.target.matches('tr[data-a]'))e.target.click();if(e.key==='Enter'&&e.target.id==='pcod'){const x=$('[data-a=pentrar]');if(x)x.click()}if(e.key==='Enter'&&e.target.id==='lpass'){const x=$('[data-a=login]');if(x)x.click()}});
 window.addEventListener('hashchange',()=>{window.scrollTo(0,0);if(location.hash!=='#perfiles'){S.perf=null;S.perfClave=null;S.perfBq=null}if(sb&&rol==='encargado'&&!cliVista()&&(portal||!S.cargado)){portal=null;S.ready=false;render();cargarTodo();return}if(portal&&cliVista()&&maqDeHash()&&maqDeHash()!==portal.maquina)portal=null;render();intentarPortal()});
 
 (()=>{let drag=null;
@@ -762,7 +774,14 @@ document.addEventListener('click',async e=>{
   switch(a){
   case 'fil':S.filtro=b.dataset.f;render();break;
   case 'nueva':sNueva();break;
-  case 'cerrar':cerrar();break;
+  case 'cerrar':if(CORREO&&CORREO.fijo&&$('#mfq'))break;cerrar();break;
+  case 'mxadd':{const inp=$('#mxin'),er=$('#mxerr'),v=((inp&&inp.value)||'').trim().toLowerCase();if(!MAIL.test(v)){er.textContent='Escribe un correo válido.';inp.focus();break}
+    if(paraFicha().includes(v)){er.textContent='Ese correo ya está en la lista.';break}if(CORREO.extra.length>=10){er.textContent='Puedes agregar hasta 10 correos.';break}
+    CORREO.extra.push(v);inp.value='';er.textContent='';pintarExtra();inp.focus();break}
+  case 'mxdel':CORREO.extra.splice(+i,1);pintarExtra();break;
+  case 'mfask':{const l=paraFicha(),ce=$('#merr2');if(!l.length){ce.textContent='No hay ningún correo a quién enviar. Agrega uno o marca a quien recibió.';break}ce.textContent='';
+    $('#mfql').innerHTML=l.map(x=>`<li>${esc(x)}</li>`).join('');$('#mfq').hidden=false;$('#mfq [data-a=mconf]').focus();break}
+  case 'mfno':if(b.id==='mfq'&&e.target!==b)break;$('#mfq').hidden=true;break;
   case 'etq':sEtq(c,false);break;
   case 'prestar':sPrestar(c);break;
   case 'baja':sBaja(c);break;
@@ -833,8 +852,8 @@ document.addEventListener('click',async e=>{
   case 'mficha':cerrar();sCorreoFicha(pid);break;
   case 'mconf':{if(!CORREO)break;const ce=$('#merr2'),lbl=b.textContent;b.disabled=true;b.textContent='Enviando…';if(ce)ce.textContent='';let r;
     if(CORREO.tipo==='codigo')r=await invocar('codigo',{prestamo:CORREO.id});
-    else{if(!CORREO.blob){b.disabled=false;b.textContent=lbl;break}const p=S.pre[CORREO.id];r=await invocar('ficha',{prestamo:CORREO.id,pdf:await aB64(CORREO.blob),incluirCliente:!!($('#mcli')&&$('#mcli').checked),nota:(p&&p.nota)||''})}
-    if(r.error){b.disabled=false;b.textContent=lbl;if(ce)ce.textContent=r.error;break}
+    else{if(!CORREO.blob){b.disabled=false;b.textContent=lbl;break}const p=S.pre[CORREO.id];r=await invocar('ficha',{prestamo:CORREO.id,pdf:await aB64(CORREO.blob),incluirCliente:!!($('#mcli')&&$('#mcli').checked),extra:CORREO.extra,nota:(p&&p.nota)||''})}
+    if(r.error){b.disabled=false;b.textContent=lbl;const q=$('#mfq');if(q)q.hidden=true;if(ce)ce.textContent=r.error;break}
     const p=S.pre[CORREO.id];if(p)S.pre[CORREO.id]={...p,envios:{...(p.envios||{}),[CORREO.tipo]:new Date().toISOString()}};CORREO=null;cerrar();toast(`Correo enviado (${pl(r.enviados||1,'destinatario','destinatarios')})`);break}
   case 'cadd':{const i=$('#cnew'),v=((i&&i.value)||'').trim().toLowerCase(),ce=$('#cerr2');if(!MAIL.test(v)){if(ce)ce.textContent='Escribe un correo válido.';break}
     if(DEST().some(x=>x.m===v)){if(ce)ce.textContent='Ese correo ya está en la lista.';break}
