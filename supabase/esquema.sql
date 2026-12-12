@@ -242,3 +242,7 @@ begin
   begin alter publication supabase_realtime add table public.maquinas;  exception when duplicate_object then null; end;
   begin alter publication supabase_realtime add table public.prestamos; exception when duplicate_object then null; end;
 end $$;
+
+-- 7. La función "correo" (Edge Function) lee con service_role
+grant usage on schema public to service_role;
+grant select, insert, update, delete on public.encargados, public.maquinas, public.prestamos, public.config to service_role;
