@@ -24,6 +24,7 @@ button:hover,.btn:hover{border-color:var(--mute)}
 button:disabled{opacity:.5;cursor:not-allowed}
 .gh{background:none;border-color:transparent;color:var(--mute)}
 .dan{background:var(--badd);border-color:var(--badd);color:#fff}
+.mc .trash{margin-left:auto;width:42px;min-width:42px;padding:0;display:inline-flex;align-items:center;justify-content:center;color:var(--bad);border-color:light-dark(rgba(200,40,40,.35),rgba(255,120,120,.35))}.mc .trash svg{width:20px;height:20px}.mc .trash:hover{background:var(--badd);border-color:var(--badd);color:#fff}.qic.elic{color:var(--bad)}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 input,textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -437,7 +438,7 @@ function card(m){
   else if(e.k==='rev')a=`<button class="pri" data-a="rev" data-p="${esc(p.id)}">Revisar y dar OK</button>`;
   else if(e.k==='prob'&&p.estado==='incidencia')a=`<button class="pri" data-a="rev" data-p="${esc(p.id)}">Ver incidencia</button>`;
   else if(e.k!=='baja')a=`${p&&p.codigo?`<button class="pri" data-a="vercod" data-p="${esc(p.id)}">Código</button>`:''}<button data-a="etq" data-c="${C}">Etiquetas</button>`;
-  else a=`<button data-a="etq" data-c="${C}">Etiquetas</button>`;
+  else a=`<button data-a="etq" data-c="${C}">Etiquetas</button><button class="trash" data-a="elim" data-c="${C}" aria-label="Eliminar ${C} ${esc(m.nombre)}" title="Eliminar equipo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9.5 7V4.8h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
   return `<article class="mc s-${e.c}"><a class="pic" href="#equipo-${C}" aria-label="Ficha de ${esc(m.nombre)}">${f?`<img src="${esc(f)}" alt="Foto de ${esc(m.nombre)}">`:'<svg aria-hidden="true"><use href="#maq"/></svg>'}<span class="pill">${e.t}</span></a><button class="mci" data-a="detalle" data-c="${C}" aria-label="Ver detalles de ${esc(m.nombre)}" title="Ver detalles"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7.6" r="1.25" fill="currentColor"/></svg></button><div class="mb"><p class="code">${C}${m.ejemplo?' <span class="ejt">ejemplo</span>':''}</p><h3><a class="tl" href="#equipo-${C}">${esc(m.nombre)}</a></h3>${info}<div class="plugs" aria-label="Estado de los cables">${plugs(m,e)}</div><div class="acts">${a}</div></div></article>`;
 }
 
@@ -1008,6 +1009,11 @@ document.addEventListener('click',async e=>{
   case 'mfno':if(b.id==='mfq'&&e.target!==b)break;$('#mfq').hidden=true;break;
   case 'etq':sEtq(c,false);break;
   case 'prestar':sPrestar(c);break;
+  case 'elim':{const m=S.maq[c];if(!m)break;let q=$('#elq');if(q)q.remove();q=document.createElement('div');q.className='qov';q.id='elq';q.dataset.a='elimno';q.innerHTML=`<div class="qbox" role="alertdialog" aria-modal="true" aria-labelledby="elt"><svg class="qic elic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9.5 7V4.8h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><p id="elt">¿Deseas eliminar este equipo?</p><p class="pbmail"><span class="mono">${esc(m.code)}</span> · ${esc(m.nombre)}</p><small>Se borra para siempre, junto con su historial de préstamos. Su código no se vuelve a usar.</small><p class="err" id="elerr" role="alert"></p><div class="shf" style="margin-top:14px"><button data-a="elimno">Cancelar</button><button class="dan" data-a="elimsi" data-c="${esc(m.code)}">Confirmar</button></div></div>`;document.body.appendChild(q);q.querySelector('[data-a=elimno]').focus();break}
+  case 'elimno':{const q=$('#elq');if(b.id==='elq'&&e.target!==b)break;if(q)q.remove();break}
+  case 'elimsi':{const m=S.maq[c];if(!m)break;b.disabled=true;const er=$('#elerr');const nN=Math.max(S.ultN||0,m.n||0);
+    if(sb&&!S.local){try{let r=await sb.from('config').upsert({clave:'ultimo_n',valor:{n:nN}});if(r.error)throw r.error;r=await sb.from('prestamos').delete().eq('maquina',m.code);if(r.error)throw r.error;r=await sb.from('maquinas').delete().eq('code',m.code);if(r.error)throw r.error}catch(x){b.disabled=false;if(er)er.textContent='No se pudo eliminar: '+((x&&x.message)||'intenta de nuevo');break}}
+    S.ultN=nN;delete S.maq[m.code];for(const k of Object.keys(S.pre))if(S.pre[k].maquina===m.code)delete S.pre[k];const q=$('#elq');if(q)q.remove();if(location.hash==='#equipo-'+m.code)location.hash='panel';render();toast(`${m.code} ${m.nombre} eliminado`);break}
   case 'baja':sBaja(c);break;
   case 'pol':sPol();break;
   case 'rev':sRev(pid);break;
@@ -1043,7 +1049,7 @@ document.addEventListener('click',async e=>{
     if(v!==it.code){it.msg='Ese código no corresponde a esta fila. Revisa la etiqueta.';it.err=true;repaintCaps();break}
     guardar(it,it.pend,true);break}
   case 'registrar':{const nom=$('#nnom').value.trim();if(!nom){$('#nerr').textContent='Escribe el nombre del equipo.';$('#nnom').focus();break}
-    const n=Object.values(S.maq).reduce((x,m)=>Math.max(x,m.n||0),0)+1,code='M'+String(n).padStart(3,'0');
+    const n=Object.values(S.maq).reduce((x,m)=>Math.max(x,m.n||0),S.ultN||0)+1,code='M'+String(n).padStart(3,'0');
     const cables=[1,2,3,4,5,6].map(k=>({code:code+'-C'+k,nombre:'Cable '+k,desc:''}));cerrar();
     if(await put('maquinas',code,{code,n,nombre:nom,cables,datos:{},ref:{},baja:false,creada:Date.now(),creadaPor:(me&&me.id)||null})){location.hash='equipo-'+code;toast(code+' creado: ingresa sus fotos y datos')}break}
   case 'desc':{const m=S.maq[c];if(!m||!dl)break;try{await dl.save({filename:`etiquetas-${m.code}.svg`,data:hojaSvg(m)});toast('Etiquetas descargadas')}catch(er){if(!er||er.code!=='declined'){const d=$('#derr');if(d)d.textContent=(er&&er.message)||'No se pudo descargar.'}}break}
@@ -1142,10 +1148,10 @@ const maqDeHash=()=>{const h=location.hash.slice(1);if(!/^(devolver|equipo|usuar
 let tCarga=null;const recargar=()=>{clearTimeout(tCarga);tCarga=setTimeout(cargarTodo,400)};
 async function cargarTodo(){
   if(!sb||rol!=='encargado')return;
-  const[a,b,c]=await Promise.all([sb.from('maquinas').select('*'),sb.from('prestamos').select('*'),sb.from('config').select('*').in('clave',['politicas','correos',...(me&&me.id?['avatar:'+me.id]:[])])]);
+  const[a,b,c]=await Promise.all([sb.from('maquinas').select('*'),sb.from('prestamos').select('*'),sb.from('config').select('*').in('clave',['politicas','correos','ultimo_n',...(me&&me.id?['avatar:'+me.id]:[])])]);
   const er=a.error||b.error;if(er){banner('No pudimos leer los datos: '+er.message);return}
   if(portal)return;
-  S.cargado=true;S.maq=Object.fromEntries(a.data.map(r=>[r.code,DB2M(r)]));S.pre=Object.fromEntries(b.data.map(r=>[r.id,DB2P(r)]));const cf=Object.fromEntries((c.data||[]).map(x=>[x.clave,x.valor||{}]));S.pol=(cf.politicas&&cf.politicas.texto)||'';S.cor={lista:[],remitente:'',nombre:'Control de cables',...(cf.correos||{})};if(me&&cf['avatar:'+me.id]&&'url' in cf['avatar:'+me.id])me.avatarUrl=cf['avatar:'+me.id].url||'';S.ready=true;banner('');render();firmar();
+  S.cargado=true;S.maq=Object.fromEntries(a.data.map(r=>[r.code,DB2M(r)]));S.pre=Object.fromEntries(b.data.map(r=>[r.id,DB2P(r)]));const cf=Object.fromEntries((c.data||[]).map(x=>[x.clave,x.valor||{}]));S.pol=(cf.politicas&&cf.politicas.texto)||'';S.ultN=+((cf.ultimo_n&&cf.ultimo_n.n)||0);S.cor={lista:[],remitente:'',nombre:'Control de cables',...(cf.correos||{})};if(me&&cf['avatar:'+me.id]&&'url' in cf['avatar:'+me.id])me.avatarUrl=cf['avatar:'+me.id].url||'';S.ready=true;banner('');render();firmar();
 }
 let canal=null;function suscribir(){if(canal||!sb)return;canal=sb.channel('cambios').on('postgres_changes',{event:'*',schema:'public',table:'maquinas'},recargar).on('postgres_changes',{event:'*',schema:'public',table:'prestamos'},recargar).subscribe()}
 async function abrirPortal(maq,codigo,silencioso){
