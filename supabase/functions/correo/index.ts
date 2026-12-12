@@ -139,14 +139,15 @@ Deno.serve(async (req) => {
     } else if (tipo === "ficha") {
       const pdf = String(b.pdf || "");
       if (!pdf || pdf.length > 14_000_000) return json({ error: "Falta el PDF o es demasiado grande." });
-      const para = [...listaDe("f"), ...(MAIL.test(p.correo || "") && b.incluirCliente !== false ? [p.correo] : [])];
+      const extra = (Array.isArray(b.extra) ? b.extra : []).map((x: unknown) => String(x).trim().toLowerCase()).filter((x: string) => MAIL.test(x)).slice(0, 10);
+      const para = [...new Set([...listaDe("f"), ...(MAIL.test(p.correo || "") && b.incluirCliente !== false ? [p.correo] : []), ...extra].map((x: string) => x.toLowerCase()))];
       if (!para.length) return json({ error: "No hay correos a quién enviar." });
       const est = p.estado === "incidencia" ? "con una incidencia abierta" : p.resultado === "incidencia" ? "con una incidencia resuelta" : "conforme";
-      res = await enviar(para, `Ficha del préstamo ${mq.code} · ${p.cliente}`, caja("Ficha del préstamo", `
+      res = await enviar(para, `Ficha del préstamo del equipo ${mq.nombre || mq.code}`, caja("Ficha del préstamo", `
         <p>Adjuntamos la ficha del préstamo de <b>${equipo}</b> a ${esc(p.cliente)}.</p>
         <p>Entrega: ${fecha(p.entrega)} · Devolución: ${fecha(p.devolucion)} · Resultado: <b>${est}</b></p>
         ${b.nota ? `<p>Nota del encargado: ${esc(b.nota)}</p>` : ""}`),
-        { name: `ficha-${mq.code}-${p.entrega}.pdf`, content: pdf });
+        { name: `ficha-${mq.code}-${String(p.entrega).slice(0, 10)}.pdf`, content: pdf });
     } else return json({ error: "Tipo de correo desconocido." }, 400);
 
     if (res.n) {
