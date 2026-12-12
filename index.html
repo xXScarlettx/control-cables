@@ -112,6 +112,10 @@ dl{margin:0;display:grid;gap:2px;font-size:14px}dl div{display:flex;justify-cont
 .scmark{position:absolute;left:50%;top:40%;width:min(64vw,280px);aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none}.scmark i{position:absolute;width:34px;height:34px;border:4px solid var(--acc)}.scmark i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0}.scmark i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0}.scmark i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0}.scmark i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0}.scan.ok .scmark i{border-color:#45d08a}
 .scbar{background:#111;color:#fff;padding:14px 16px max(16px,env(safe-area-inset-bottom));display:grid;gap:10px}.scbar p{margin:0;font-size:17px;font-weight:500;text-align:center}.scbar p.ok{color:#45d08a}.scbar p.e{color:#ff6d62}.scbt{display:flex;gap:10px}.scbt button{flex:1;min-height:52px}#sccan{background:#222;color:#fff;border-color:#333}#sccap{background:#45d08a;border-color:#45d08a;color:#04210f;font-weight:600}
 .thr{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin:4px 0 6px}.thr .th{aspect-ratio:1;border-radius:8px;overflow:hidden;background:var(--okbg);display:grid;place-items:center;color:var(--ok);font-weight:700}.thr img{width:100%;height:100%;object-fit:cover;display:block}.t-ok{color:var(--ok);font-weight:700}
+.mcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:0 0 16px}.mlist{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.mchip{display:inline-flex;align-items:center;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px 4px 3px 10px;font-size:14px}.mchip button{border:0;background:none;min-height:0;padding:0 6px;font-size:16px;color:var(--mute)}
+.mrow{display:flex;gap:8px;margin:0 0 8px}.mrow input{flex:1;min-width:0}.mrow button{white-space:nowrap}
+.mprev{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:6px 0 10px;background:var(--bg)}.mprev p{margin:4px 0}.mprev hr{border:0;border-top:1px solid var(--line);margin:8px 0}
+.mpdf iframe{width:100%;height:420px;border:1px solid var(--line);border-radius:10px;background:#fff}
 .mcode{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px 14px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:12px;padding:10px 14px;margin:0 0 14px}.mcode span{color:var(--mute);font-size:14px}.mcode b{font-size:26px;letter-spacing:.06em}.mcode small{grid-column:1/-1;color:var(--mute);font-size:13px}
 .pasos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 14px;padding:0;list-style:none;counter-reset:ps}
 .pasos li{counter-increment:ps;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:13px;line-height:1.25;color:var(--mute)}.pasos li::before{content:counter(ps)". ";font-weight:600}
@@ -188,7 +192,7 @@ setInterval(()=>{for(const k in FIRM)delete FIRM[k];firmar()},5*3600*1000);
 const okAv=u=>typeof u==='string'&&/^(\/|data:image\/|https:\/\/)/.test(u)?u:'';
 const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 const POL_DEF='Devuelve el equipo completo hasta la fecha indicada. Cada cable se fotografía con su etiqueta al salir y al volver. Si falta un cable o viene dañado, el encargado lo registra como incidencia.';
-const S={maq:{},pre:{},pol:'',ready:false,local:false,filtro:'todas',okM:false,okP:false};
+const S={maq:{},pre:{},pol:'',cor:{lista:[],remitente:'',nombre:'Control de cables'},ready:false,local:false,filtro:'todas',okM:false,okP:false};
 const SUPABASE_URL='https://gknudrrnuyblqtlpknqq.supabase.co',SUPABASE_KEY='sb_publishable_cZNdRpG0VxpsFrmyjIFwyQ_hSgwYrHe';
 let sb=null,portal=null,me=null,SS=null,capIdx=-1,rol=null;
 const cliVista=()=>rol!=='encargado'||location.hash.startsWith('#usuario');
@@ -233,7 +237,7 @@ const FIL=[['todas','Todas'],['uso','En uso'],['libre','Disponibles'],['prob','C
 function pasa(m,f){const e=est(m);if(f==='todas')return e.k!=='baja';if(f==='uso')return e.k==='uso'||e.k==='rev';if(f==='vence')return e.k==='uso'&&e.d<=2;if(f==='prob')return e.k==='prob'||e.k==='ficha';return e.k===f}
 
 async function put(col,id,obj){
-  if(col==='config')S.pol=obj.texto;else (col==='maquinas'?S.maq:S.pre)[id]=obj;
+  if(col==='config'){if(id==='politicas')S.pol=obj.texto;else if(id==='correos')S.cor=obj}else (col==='maquinas'?S.maq:S.pre)[id]=obj;
   render();
   if(!sb||rol!=='encargado'||portal)return true;
   try{const r=col==='maquinas'?await sb.from('maquinas').upsert(M2DB(obj)):col==='prestamos'?await sb.from('prestamos').upsert(P2DB(obj)):await sb.from('config').upsert({clave:id,valor:obj});if(r.error)throw r.error;return true}
@@ -557,18 +561,56 @@ function sConfirmar(){
   <div class="cfl">${cabs.map((c,k)=>{const u=rg[c.code]&&okUrl(rg[c.code].url);return `<div class="cfi"><div class="cft"><span class="num">${k+1}</span><b>${esc(c.nombre)}</b><span class="mono">${esc(c.code)}</span></div>${u?`<img src="${esc(u)}" alt="Foto de ${esc(c.nombre)}" loading="lazy">`:rg[c.code]?'<div class="cfx" style="color:var(--ok);background:var(--okbg)">✓ Foto guardada</div>':'<div class="cfx">Falta la foto</div>'}</div>`}).join('')}</div>
   <p class="err" id="cferr"></p><div class="shf"><button data-a="cerrar">Volver</button><button class="pri" data-a="confirmar" ${falta.length?'disabled':''}>${cli?'Confirmar envío':'Ingresar estado'}</button></div>`,cli?'Confirmar envío':'Ingresar estado');
 }
+const MAIL=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+async function invocar(tipo,extra){
+  if(!sb)return{error:'Modo de prueba: sin conexión a la nube, el correo no se envía.'};
+  try{const{data,error}=await sb.functions.invoke('correo',{body:{tipo,sitio:BASE,...(extra||{})}});
+    if(error){let m=error.message;try{const j=await error.context.json();if(j&&j.error)m=j.error}catch(e){}return{error:m}}return data||{error:'Sin respuesta.'}}
+  catch(e){return{error:(e&&e.message)||'No se pudo conectar.'}}
+}
+const aB64=blob=>new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=ko;r.readAsDataURL(blob)});
+const chips=ls=>ls.map(x=>`<span class="tag" style="margin:2px 4px 2px 0">${esc(x)}</span>`).join('');
+let CORREO=null;
+function sCorreoCod(id){
+  const p=S.pre[id];if(!p||!p.correo)return;const m=S.maq[p.maquina]||{nombre:''};CORREO={tipo:'codigo',id};
+  abrir(`<div class="shh"><h2>Revisa antes de enviar</h2>${X}</div><p class="sub">Así le llegará el correo con su código.</p>
+  <div class="mprev"><p><b>Para:</b> ${chips([p.correo])}</p><p><b>Asunto:</b> Préstamo ${esc(p.maquina)}: tu código de devolución</p><hr>
+  <p>Hola ${esc(p.cliente)}, recibiste el equipo <b>${esc(p.maquina)} · ${esc(m.nombre)}</b>.</p><p>Código de préstamo:</p><p class="codg mono" style="margin:4px 0">${esc(p.codigo)}</p>
+  <p>Entrega: ${fFA(p.entrega)} · Devolución: <b>${fFA(p.devolucion)}</b></p><p>Para devolverlo, escanea el QR de cualquier cable o abre el link e ingresa el código.</p></div>
+  <p class="err" id="merr2"></p><div class="shf"><button data-a="cerrar">Volver</button><button class="pri" data-a="mconf">Confirmar envío</button></div>`,'Revisar correo');
+}
+async function sCorreoFicha(id){
+  const p=S.pre[id];if(!p)return;const lista=(S.cor.lista||[]).filter(x=>MAIL.test(x)),cli=MAIL.test(p.correo||'')?p.correo:'';
+  if(!lista.length&&!cli){toast('No hay correos configurados: agrégalos en Registro.');return}
+  CORREO={tipo:'ficha',id,blob:null};
+  abrir(`<div class="shh"><h2>Revisa la ficha antes de enviarla</h2>${X}</div><p class="sub">${esc(p.maquina)} · ${esc(p.cliente)} · revisa el PDF y luego confirma.</p>
+  <div class="mprev"><p><b>Para:</b> ${chips(lista)}${lista.length?'':'<span class="hint">sin lista fija</span>'}</p>
+  ${cli?`<label class="chk" style="margin:6px 0"><input type="checkbox" id="mcli" checked> Incluir a quien recibió: <b>${esc(cli)}</b></label>`:'<p class="hint">Este préstamo no tiene correo de quien recibe.</p>'}
+  <p><b>Asunto:</b> Ficha del préstamo ${esc(p.maquina)} · ${esc(p.cliente)}</p><p><b>Adjunto:</b> ficha-${esc(p.maquina)}-${esc(p.entrega)}.pdf</p></div>
+  <div id="mpdf" class="mpdf"><p class="hint" style="padding:18px;text-align:center">Armando el PDF…</p></div>
+  <p class="err" id="merr2"></p><div class="shf"><button data-a="cerrar">Ahora no</button><button class="pri" data-a="mconf" disabled id="mbtn">Confirmar envío</button></div>`,'Revisar ficha');
+  try{const blob=await pdfPrestamo(id);if(!CORREO||CORREO.id!==id)return;CORREO.blob=blob;const u=URL.createObjectURL(blob);const d=$('#mpdf');
+    if(d)d.innerHTML=`<iframe src="${u}#view=FitH" title="Vista previa de la ficha PDF"></iframe><a class="btn" href="${u}" target="_blank" rel="noopener" style="margin-top:8px">Abrir el PDF completo</a>`;const bt=$('#mbtn');if(bt)bt.disabled=false}
+  catch(e){const d=$('#mpdf');if(d)d.innerHTML='<p class="err" style="padding:12px">No se pudo armar el PDF: '+esc((e&&e.message)||'')+'</p>'}
+}
 function sCodigo(id){
   const p=S.pre[id];if(!p)return;const link=BASE+'#equipo-'+p.maquina;
   const msg=`Hola ${p.cliente}. Para devolver el equipo ${p.maquina}, escanea el QR de cualquier cable (o abre ${link}) e ingresa este código: ${p.codigo}. Fecha de devolución: ${fFA(p.devolucion)}.`;
   abrir(`<div class="shh"><h2>Préstamo creado</h2>${X}</div><p class="sub">Envía este código a ${esc(p.cliente)}. Lo necesita para devolver el equipo, y deja de servir cuando la devolución se envía.</p>
   <p class="codg mono">${esc(p.codigo)}</p><input readonly value="${esc(msg)}" aria-label="Mensaje para el cliente" style="font-size:13px;color:var(--mute)">
-  <div class="shf"><button data-a="copiar" data-l="${esc(msg)}">Copiar mensaje</button><a class="btn pri" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Enviar por WhatsApp</a></div>`,'Código de préstamo');
+  <div class="shf"><button data-a="copiar" data-l="${esc(msg)}">Copiar mensaje</button>${p.correo?`<button data-a="mcod" data-p="${esc(id)}">Enviar por correo</button>`:''}<a class="btn pri" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Enviar por WhatsApp</a></div>${p.correo?'':'<p class="hint" style="margin-top:8px">Si escribes el correo de quien recibe al prestar, también se lo puedes enviar por correo.</p>'}`,'Código de préstamo');
 }
 function resultado(p){if(p.estado==='en_uso')return 'En uso';if(p.estado==='por_revisar')return 'Por revisar';if(p.estado==='incidencia')return 'Incidencia abierta';if(p.resultado==='incidencia')return 'Incidencia resuelta';return p.atraso?'Conforme, con atraso':'Conforme'}
 const rcol=p=>p.estado==='en_uso'||p.estado==='por_revisar'?'use':(p.estado==='incidencia'||p.resultado==='incidencia'||p.atraso)?'bad':'ok';
 function rRegistro(){
   const ps=Object.values(S.pre).sort((a,b)=>b.creado-a.creado);
-  const h=`<div class="head"><h1>Registro</h1><p class="sum">${pl(ps.length,'préstamo','préstamos')} · toca una fila para ver las fotos de salida y devolución</p></div>`;
+  const L=S.cor.lista||[];
+  const h=`<div class="head"><h1>Registro</h1><p class="sum">${pl(ps.length,'préstamo','préstamos')} · toca una fila para ver las fotos de salida y devolución</p></div>
+  <section class="mcard"><h2 class="h3" style="margin:0 0 4px">Correos de envío</h2><p class="hint" style="margin:0 0 10px">Estos correos reciben siempre los avisos de préstamo y devolución, y la ficha PDF al cerrar cada préstamo (después de que la revises y confirmes).</p>
+  <div class="mlist">${L.length?L.map(x=>`<span class="mchip">${esc(x)}<button data-a="cdel" data-c="${esc(x)}" aria-label="Quitar ${esc(x)}">×</button></span>`).join(''):'<span class="hint">Aún no hay correos.</span>'}</div>
+  <div class="mrow"><input id="cnew" type="email" inputmode="email" placeholder="correo@ejemplo.cl" aria-label="Nuevo correo"><button data-a="cadd">Agregar</button></div>
+  <div class="mrow"><input id="crem" type="email" inputmode="email" value="${esc(S.cor.remitente||'')}" placeholder="Correo que envía (verificado en Brevo)" aria-label="Correo remitente"><button data-a="crem">Guardar remitente</button></div>
+  <p class="err" id="cerr2"></p><button class="gh" data-a="cprueba" style="font-size:14px">Enviar correo de prueba</button></section>`;
   if(!ps.length)return h+'<p class="empty1">Aún no hay préstamos. Presta una máquina desde el panel.</p>';
   return h+`<table class="tb stack"><thead><tr><th>Máquina</th><th>Cliente</th><th>Entregada</th><th>Devolución</th><th>Resultado</th></tr></thead><tbody>${ps.map(p=>{const m=S.maq[p.maquina];
     return `<tr data-a="rev" data-p="${esc(p.id)}" tabindex="0"><td data-l="Máquina"><b class="mono">${esc(p.maquina)}</b> ${esc(m?m.nombre:'')}</td><td data-l="Cliente">${esc(p.cliente)}</td><td data-l="Entregada">${fFA(p.entrega)}</td><td data-l="Devolución">${fFA(p.devolucion)}</td><td data-l="Resultado"><span class="tag ${rcol(p)}">${resultado(p)}</span></td></tr>`}).join('')}</tbody></table>`;
@@ -595,6 +637,7 @@ function sPrestar(code){
   const m=S.maq[code];if(!m)return;SS={kind:'sal',code,fotos:{...(m.ref||{})},stage:{k:'inicio'},prev:SS&&SS.kind!=='sal'?SS:null};const h=hoy(),its=fotoItems(m),okRef=its.every(x=>SS.fotos[x.code]);
   abrir(`<div class="shh"><h2>Prestar ${esc(m.code)}</h2>${X}</div><p class="sub">${esc(m.nombre)}</p>
   <label class="f">Persona o empresa que lo recibe<input id="fcli" placeholder="Constructora Los Andes" autocomplete="off"></label>
+  <label class="f">Correo de quien recibe <span style="color:var(--mute);font-weight:400">(opcional: le llegará su código y la ficha final)</span><input id="fmail" type="email" inputmode="email" placeholder="nombre@empresa.cl" autocomplete="off"></label>
   <div class="two"><label class="f">Fecha de entrega<input type="date" id="fent" value="${h}"></label><label class="f">Fecha de devolución<input type="date" id="fdev" value="${masDias(h,7)}"></label></div>
   <h3 class="h3">Fotos de salida</h3>${okRef?`<div id="salref"><p class="hint"><span class="t-ok">✓</span> Se usan las ${its.length} fotos de registro de la ficha como el "antes". No tienes que sacarlas de nuevo.</p>
   <div class="thr">${its.map(x=>{const u=okUrl(SS.fotos[x.code].url);return `<span class="th" title="${esc(x.nombre)}">${u?`<img src="${esc(u)}" alt="${esc(x.nombre)}">`:'✓'}</span>`}).join('')}</div>
@@ -611,7 +654,7 @@ function sRev(id){
   const tl=p.devueltoEn?'Devuelta el '+fTs(p.devueltoEn)+(at?` · ${pl(at,'día','días')} de atraso`:' · a tiempo'):'Devolución: '+fFA(p.devolucion);
   let pie='';
   if(ab)pie=`<label class="f" style="margin-top:12px">Nota (opcional)<textarea id="rnota" rows="2" placeholder="El cable 3 volvió con el aislante cortado"></textarea></label><p class="err" id="rerr"></p><p class="err" id="pdfmsg"></p><div class="shf">${dl?`<button data-a="pdf" data-p="${esc(id)}">Descargar ficha PDF</button>`:''}<button data-a="inc" data-p="${esc(id)}">Registrar incidencia</button><button class="pri" data-a="ok" data-p="${esc(id)}">Dar OK</button></div>`;
-  else pie=`${p.incidencia&&p.incidencia.nota?`<div class="pol"><b>Nota de la incidencia</b><p>${esc(p.incidencia.nota)}</p></div>`:''}${p.nota?`<div class="pol"><b>Nota</b><p>${esc(p.nota)}</p></div>`:''}<p class="err" id="pdfmsg"></p><div class="shf"><span class="tag ${rcol(p)}" style="margin-right:auto;align-self:center">${resultado(p)}${p.revisadoEn?' · '+fTs(p.revisadoEn):''}</span>${dl?`<button data-a="pdf" data-p="${esc(id)}">Descargar ficha PDF</button>`:''}${p.estado==='incidencia'?`<button class="pri" data-a="resolver" data-p="${esc(id)}">Marcar como resuelta</button>`:'<button data-a="cerrar">Cerrar</button>'}</div>`;
+  else pie=`${p.incidencia&&p.incidencia.nota?`<div class="pol"><b>Nota de la incidencia</b><p>${esc(p.incidencia.nota)}</p></div>`:''}${p.nota?`<div class="pol"><b>Nota</b><p>${esc(p.nota)}</p></div>`:''}<p class="err" id="pdfmsg"></p><div class="shf"><span class="tag ${rcol(p)}" style="margin-right:auto;align-self:center">${resultado(p)}${p.revisadoEn?' · '+fTs(p.revisadoEn):''}</span>${dl?`<button data-a="pdf" data-p="${esc(id)}">Descargar ficha PDF</button>`:''}<button data-a="mficha" data-p="${esc(id)}">${p.envios&&p.envios.ficha?'Reenviar ficha por correo':'Enviar ficha por correo'}</button>${p.estado==='incidencia'?`<button class="pri" data-a="resolver" data-p="${esc(id)}">Marcar como resuelta</button>`:'<button data-a="cerrar">Cerrar</button>'}</div>`;
   abrir(`<div class="shh"><h2>${tit}</h2>${X}</div><p class="sub">${esc(m.code)} · ${esc(m.nombre)} · ${esc(p.cliente)}</p>${p.ejemplo?'<p class="note">Préstamo de ejemplo: no tiene fotos.</p>':''}
   <div class="conds"><div class="cond ${at?'bad':'ok'}"><span class="dot ${at?'bad':'ok'}"></span><div><b>Tiempo límite</b><small>${tl}</small></div></div><div class="cond ${nReg===cabsR.length?'ok':'bad'}"><span class="dot ${nReg===cabsR.length?'ok':'bad'}"></span><div><b>Todo en verde</b><small>${nReg} de ${cabsR.length} fotos de devolución</small></div></div></div>
   <div class="cmps">${its.map(x=>`<div class="cmp"><div class="cmph"><b>${esc(x.nombre)}</b><span class="mono">${esc(x.code)}</span>${ab?`<label class="chk"><input type="checkbox" data-inc value="${esc(x.code)}">Tiene un problema</label>`:inc.includes(x.code)?'<span class="tag bad" style="margin-left:auto">con problema</span>':''}</div><div class="cmpg">${img(sal[x.code],'Salida')}${img(reg[x.code],'Devolución',x.code===m.code?'No se pide al devolver':'')}</div></div>`).join('')}</div>${pie}`,tit);
@@ -696,35 +739,50 @@ document.addEventListener('click',async e=>{
     if(await put('maquinas',code,{code,n,nombre:nom,cables,datos:{},ref:{},baja:false,creada:Date.now(),creadaPor:(me&&me.id)||null})){location.hash='equipo-'+code;toast(code+' creado: ingresa sus fotos y datos')}break}
   case 'desc':{const m=S.maq[c];if(!m||!dl)break;try{await dl.save({filename:`etiquetas-${m.code}.svg`,data:hojaSvg(m)});toast('Etiquetas descargadas')}catch(er){if(!er||er.code!=='declined'){const d=$('#derr');if(d)d.textContent=(er&&er.message)||'No se pudo descargar.'}}break}
   case 'entregar':{if(!SS)break;const cli=$('#fcli').value.trim(),en=$('#fent').value,dv=$('#fdev').value,er=[];
+    const mail=(($('#fmail')||{}).value||'').trim();if(mail&&!MAIL.test(mail))er.push('Revisa el correo de quien recibe.');
     if(!cli)er.push('Escribe quién recibe el equipo.');if(!en||!dv)er.push('Completa las dos fechas.');else if(dv<en)er.push('La devolución no puede ser antes de la entrega.');
     const FS=fotosDe(),falta=FS.its.filter(x=>!FS.fotos[x.code]);if(falta.length)er.push('Falta la foto de: '+falta.map(x=>x.nombre).join(', ')+'.');
     if(er.length){$('#cerr').textContent=er.join(' ');break}
     const m=S.maq[SS.code],sal={...FS.fotos};const id='P'+Date.now().toString(36);
-    cerrar();const okp=await put('prestamos',id,{id,maquina:m.code,cliente:cli,entrega:en,devolucion:dv,estado:'en_uso',codigo:generarCodigo(),salida:sal,creado:Date.now()});
-    if(sal[m.code])await put('maquinas',m.code,{...m,foto:sal[m.code].url});if(okp)sCodigo(id);break}
+    cerrar();const okp=await put('prestamos',id,{id,maquina:m.code,cliente:cli,entrega:en,devolucion:dv,estado:'en_uso',codigo:generarCodigo(),salida:sal,correo:mail,envios:{},creado:Date.now()});
+    if(sal[m.code])await put('maquinas',m.code,{...m,foto:sal[m.code].url});if(okp){sCodigo(id);if(S.cor.lista&&S.cor.lista.length)invocar('aviso_prestamo',{prestamo:id}).then(r=>{if(r.error)toast('Aviso por correo no enviado: '+r.error)})}break}
   case 'enviar':sConfirmar();break;
+  case 'mcod':sCorreoCod(pid);break;
+  case 'mficha':cerrar();sCorreoFicha(pid);break;
+  case 'mconf':{if(!CORREO)break;const ce=$('#merr2'),lbl=b.textContent;b.disabled=true;b.textContent='Enviando…';if(ce)ce.textContent='';let r;
+    if(CORREO.tipo==='codigo')r=await invocar('codigo',{prestamo:CORREO.id});
+    else{if(!CORREO.blob){b.disabled=false;b.textContent=lbl;break}const p=S.pre[CORREO.id];r=await invocar('ficha',{prestamo:CORREO.id,pdf:await aB64(CORREO.blob),incluirCliente:!!($('#mcli')&&$('#mcli').checked),nota:(p&&p.nota)||''})}
+    if(r.error){b.disabled=false;b.textContent=lbl;if(ce)ce.textContent=r.error;break}
+    const p=S.pre[CORREO.id];if(p)S.pre[CORREO.id]={...p,envios:{...(p.envios||{}),[CORREO.tipo]:new Date().toISOString()}};CORREO=null;cerrar();toast(`Correo enviado (${pl(r.enviados||1,'destinatario','destinatarios')})`);break}
+  case 'cadd':{const i=$('#cnew'),v=((i&&i.value)||'').trim().toLowerCase(),ce=$('#cerr2');if(!MAIL.test(v)){if(ce)ce.textContent='Escribe un correo válido.';break}
+    const l=[...new Set([...(S.cor.lista||[]),v])];await put('config','correos',{...S.cor,lista:l});toast('Correo agregado');break}
+  case 'cdel':{const l=(S.cor.lista||[]).filter(x=>x!==c);await put('config','correos',{...S.cor,lista:l});toast('Correo quitado');break}
+  case 'crem':{const i=$('#crem'),v=((i&&i.value)||'').trim().toLowerCase(),ce=$('#cerr2');if(v&&!MAIL.test(v)){if(ce)ce.textContent='El remitente no es un correo válido.';break}
+    await put('config','correos',{...S.cor,remitente:v});toast('Remitente guardado');break}
+  case 'cprueba':{const ce=$('#cerr2'),lbl=b.textContent;b.disabled=true;b.textContent='Enviando…';const r=await invocar('prueba');b.disabled=false;b.textContent=lbl;
+    if(ce){ce.style.color=r.error?'':'var(--ok)';ce.textContent=r.error?r.error:`✓ Prueba enviada a ${pl(r.enviados,'correo','correos')}. Revisa la bandeja de entrada (y spam).`}break}
   case 'confirmar':{if(!SS||SS.kind!=='reg')break;const p=S.pre[SS.pid];if(!p)break;const mq=S.maq[p.maquina],rg=p.regreso||{},falta=(mq?cablesReg(mq):[]).filter(c=>!rg[c.code]),ce=$('#cferr'),cli=cliVista();
     if(falta.length){if(ce)ce.textContent='Falta la foto de: '+falta.map(x=>x.nombre).join(', ')+'.';break}
     const code=p.maquina,lbl=b.textContent;b.textContent='Enviando…';b.disabled=true;
     if(portal){const r=await sb.rpc('portal_enviar',{p_maquina:portal.maquina,p_codigo:portal.codigo});const er=(r.error&&r.error.message)||(r.data&&r.data.error);if(er){b.textContent=lbl;b.disabled=false;if(ce)ce.textContent=er;break}
-      try{localStorage.removeItem('cod-'+code)}catch(e){}cerrar();SS={kind:'reg',done:code};S.pre[p.id]={...p,estado:'por_revisar'};render();toast('Devolución enviada')}
+      invocar('aviso_devolucion',{maquina:portal.maquina,codigo:portal.codigo});try{localStorage.removeItem('cod-'+code)}catch(e){}cerrar();SS={kind:'reg',done:code};S.pre[p.id]={...p,estado:'por_revisar'};render();toast('Devolución enviada')}
     else{cerrar();SS={kind:'reg',done:code};const ok=await put('prestamos',p.id,{...p,estado:'por_revisar',devueltoEn:Date.now(),atraso:Math.max(0,dias(p.devolucion,hoy()))});
       if(!cli&&ok){location.hash='ficha-'+code;setTimeout(()=>sRev(p.id),60);toast('Estado ingresado: revísalo y da el OK')}else toast('Devolución enviada')}
     window.scrollTo(0,0);break}
   case 'ok':{const p=S.pre[pid];if(!p)break;const nota=$('#rnota').value.trim();cerrar();
     await put('prestamos',pid,{...p,estado:'cerrado',resultado:'conforme',nota,revisadoPor:(me&&me.id)||null,revisadoEn:Date.now()});
-    const m=S.maq[p.maquina],f=p.regreso&&p.regreso[p.maquina];if(m&&f)await put('maquinas',m.code,{...m,foto:f.url});toast(`${p.maquina} vuelve a estar disponible`);break}
+    const m=S.maq[p.maquina],f=p.regreso&&p.regreso[p.maquina];if(m&&f)await put('maquinas',m.code,{...m,foto:f.url});toast(`${p.maquina} vuelve a estar disponible`);if((S.cor.lista||[]).length||p.correo)sCorreoFicha(pid);break}
   case 'inc':{const p=S.pre[pid];if(!p)break;const sel=[...document.querySelectorAll('[data-inc]:checked')].map(x=>x.value),nota=$('#rnota').value.trim();
     if(!sel.length&&!nota){$('#rerr').textContent='Marca qué parte tiene el problema o escribe una nota.';break}
-    cerrar();await put('prestamos',pid,{...p,estado:'incidencia',incidencia:{items:sel,nota},revisadoPor:(me&&me.id)||null,revisadoEn:Date.now()});toast('Incidencia registrada');break}
-  case 'resolver':{const p=S.pre[pid];if(!p)break;cerrar();await put('prestamos',pid,{...p,estado:'cerrado',resultado:'incidencia',resueltaEn:Date.now()});toast(`${p.maquina} vuelve a estar disponible`);break}
+    cerrar();await put('prestamos',pid,{...p,estado:'incidencia',incidencia:{items:sel,nota},revisadoPor:(me&&me.id)||null,revisadoEn:Date.now()});toast('Incidencia registrada');if((S.cor.lista||[]).length||p.correo)sCorreoFicha(pid);break}
+  case 'resolver':{const p=S.pre[pid];if(!p)break;cerrar();await put('prestamos',pid,{...p,estado:'cerrado',resultado:'incidencia',resueltaEn:Date.now()});toast(`${p.maquina} vuelve a estar disponible`);if((S.cor.lista||[]).length||p.correo)sCorreoFicha(pid);break}
   case 'gpol':{const t=$('#ptxt').value.trim();cerrar();await put('config','politicas',{texto:t});toast('Políticas guardadas');break}
   case 'bajaok':{const m=S.maq[c];if(!m)break;cerrar();await put('maquinas',c,{...m,baja:true,bajaEn:Date.now()});toast(`${c} dada de baja`);break}
   }
 });
 
-const P2DB=p=>({id:p.id,maquina:p.maquina,cliente:p.cliente,entrega:p.entrega,devolucion:p.devolucion,estado:p.estado,codigo:p.codigo,salida:p.salida||{},regreso:p.regreso||{},devuelto_en:p.devueltoEn?new Date(p.devueltoEn).toISOString():null,atraso:p.atraso??null,resultado:p.resultado||null,nota:p.nota||null,incidencia:p.incidencia||null,revisado_en:p.revisadoEn?new Date(p.revisadoEn).toISOString():null,resuelta_en:p.resueltaEn?new Date(p.resueltaEn).toISOString():null,ejemplo:!!p.ejemplo,creado:new Date(p.creado||Date.now()).toISOString()});
-const DB2P=r=>({id:r.id,maquina:r.maquina,cliente:r.cliente,entrega:r.entrega,devolucion:r.devolucion,estado:r.estado,codigo:r.codigo,salida:r.salida||{},regreso:r.regreso||{},devueltoEn:r.devuelto_en?Date.parse(r.devuelto_en):null,atraso:r.atraso||0,resultado:r.resultado,nota:r.nota,incidencia:r.incidencia,revisadoEn:r.revisado_en?Date.parse(r.revisado_en):null,resueltaEn:r.resuelta_en?Date.parse(r.resuelta_en):null,ejemplo:r.ejemplo,creado:Date.parse(r.creado)});
+const P2DB=p=>({id:p.id,maquina:p.maquina,cliente:p.cliente,entrega:p.entrega,devolucion:p.devolucion,estado:p.estado,codigo:p.codigo,salida:p.salida||{},regreso:p.regreso||{},devuelto_en:p.devueltoEn?new Date(p.devueltoEn).toISOString():null,atraso:p.atraso??null,resultado:p.resultado||null,nota:p.nota||null,incidencia:p.incidencia||null,revisado_en:p.revisadoEn?new Date(p.revisadoEn).toISOString():null,resuelta_en:p.resueltaEn?new Date(p.resueltaEn).toISOString():null,ejemplo:!!p.ejemplo,correo:p.correo||null,envios:p.envios||{},creado:new Date(p.creado||Date.now()).toISOString()});
+const DB2P=r=>({id:r.id,maquina:r.maquina,cliente:r.cliente,entrega:r.entrega,devolucion:r.devolucion,estado:r.estado,codigo:r.codigo,salida:r.salida||{},regreso:r.regreso||{},devueltoEn:r.devuelto_en?Date.parse(r.devuelto_en):null,atraso:r.atraso||0,resultado:r.resultado,nota:r.nota,incidencia:r.incidencia,revisadoEn:r.revisado_en?Date.parse(r.revisado_en):null,resueltaEn:r.resuelta_en?Date.parse(r.resuelta_en):null,ejemplo:r.ejemplo,correo:r.correo||'',envios:r.envios||{},creado:Date.parse(r.creado)});
 const M2DB=m=>({code:m.code,n:m.n,nombre:m.nombre,cables:m.cables||[],datos:m.datos||{},ref:m.ref||{},foto:m.foto||null,baja:!!m.baja,ejemplo:!!m.ejemplo,creada:new Date(m.creada||Date.now()).toISOString()});
 const DB2M=r=>({...r,creada:Date.parse(r.creada)});
 const LETRAS='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -734,10 +792,10 @@ const maqDeHash=()=>{const h=location.hash.slice(1);if(!/^(devolver|equipo|usuar
 let tCarga=null;const recargar=()=>{clearTimeout(tCarga);tCarga=setTimeout(cargarTodo,400)};
 async function cargarTodo(){
   if(!sb||rol!=='encargado')return;
-  const[a,b,c]=await Promise.all([sb.from('maquinas').select('*'),sb.from('prestamos').select('*'),sb.from('config').select('*').eq('clave','politicas').maybeSingle()]);
+  const[a,b,c]=await Promise.all([sb.from('maquinas').select('*'),sb.from('prestamos').select('*'),sb.from('config').select('*').in('clave',['politicas','correos'])]);
   const er=a.error||b.error;if(er){banner('No pudimos leer los datos: '+er.message);return}
   if(portal)return;
-  S.cargado=true;S.maq=Object.fromEntries(a.data.map(r=>[r.code,DB2M(r)]));S.pre=Object.fromEntries(b.data.map(r=>[r.id,DB2P(r)]));S.pol=(c.data&&c.data.valor&&c.data.valor.texto)||'';S.ready=true;banner('');render();firmar();
+  S.cargado=true;S.maq=Object.fromEntries(a.data.map(r=>[r.code,DB2M(r)]));S.pre=Object.fromEntries(b.data.map(r=>[r.id,DB2P(r)]));const cf=Object.fromEntries((c.data||[]).map(x=>[x.clave,x.valor||{}]));S.pol=(cf.politicas&&cf.politicas.texto)||'';S.cor={lista:[],remitente:'',nombre:'Control de cables',...(cf.correos||{})};S.ready=true;banner('');render();firmar();
 }
 let canal=null;function suscribir(){if(canal||!sb)return;canal=sb.channel('cambios').on('postgres_changes',{event:'*',schema:'public',table:'maquinas'},recargar).on('postgres_changes',{event:'*',schema:'public',table:'prestamos'},recargar).subscribe()}
 async function abrirPortal(maq,codigo,silencioso){
