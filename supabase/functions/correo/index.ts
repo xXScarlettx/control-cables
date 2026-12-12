@@ -1,0 +1,135 @@
+// Función "correo": envía los correos de Control de cables a través de Brevo.
+// Secretos necesarios en Supabase: BREVO_API_KEY (la clave de Brevo).
+// SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY los pone Supabase solo.
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+const CORS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+const json = (o: unknown, s = 200) =>
+  new Response(JSON.stringify(o), { status: s, headers: { ...CORS, "Content-Type": "application/json" } });
+const esc = (t: unknown) =>
+  String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
+const MAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const fecha = (d: string) => {
+  const [y, m, dd] = String(d || "").split("-");
+  return y ? `${dd}-${m}-${y}` : "—";
+};
+const caja = (titulo: string, cuerpo: string) =>
+  `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#15181c">
+   <h2 style="margin:0 0 12px">${titulo}</h2>${cuerpo}
+   <p style="color:#6b7280;font-size:12px;margin-top:24px">Correo automático de Control de cables.</p></div>`;
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  try {
+    const key = Deno.env.get("BREVO_API_KEY");
+    if (!key) return json({ error: "Falta configurar el servicio de correos (BREVO_API_KEY en Supabase)." });
+    const db = createClient(Deno.env.get("SUPABASE_URL")!, (Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || Deno.env.get("SB_SECRET_KEY"))!);
+    const b = await req.json();
+    const tipo = String(b.tipo || "");
+
+    // ¿Quién llama? Todo menos el aviso de devolución lo puede pedir solo un encargado.
+    let encargado = false;
+    const tok = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+    if (tok) {
+      const { data } = await db.auth.getUser(tok);
+      if (data?.user) {
+        const r = await db.from("encargados").select("user_id").eq("user_id", data.user.id).maybeSingle();
+        encargado = !!r.data;
+      }
+    }
+    if (tipo !== "aviso_devolucion" && !encargado) return json({ error: "Solo el encargado puede enviar correos." }, 403);
+
+    const cfgR = await db.from("config").select("valor").eq("clave", "correos").maybeSingle();
+    const cfg = (cfgR.data?.valor || {}) as { lista?: string[]; remitente?: string; nombre?: string };
+    const lista = (cfg.lista || []).filter((x) => MAIL.test(x));
+    const remitente = cfg.remitente || "";
+    if (!MAIL.test(remitente)) return json({ error: "Falta el correo remitente en Registro → Correos de envío." });
+
+    const enviar = async (para: string[], asunto: string, html: string, adjunto?: { name: string; content: string }) => {
+      let n = 0;
+      const errs: string[] = [];
+      for (const to of [...new Set(para)].filter((x) => MAIL.test(x))) {
+        const r = await fetch("https://api.brevo.com/v3/smtp/email", {
+          method: "POST",
+          headers: { "api-key": key, "content-type": "application/json", accept: "application/json" },
+          body: JSON.stringify({
+            sender: { email: remitente, name: cfg.nombre || "Control de cables" },
+            to: [{ email: to }],
+            subject: asunto,
+            htmlContent: html,
+            ...(adjunto ? { attachment: [adjunto] } : {}),
+          }),
+        });
+        if (r.ok) n++;
+        else errs.push(`${to}: ${(await r.text()).slice(0, 160)}`);
+      }
+      return { n, errs };
+    };
+
+    if (tipo === "prueba") {
+      const r = await enviar(lista.length ? lista : [remitente], "Prueba de Control de cables",
+        caja("Correo de prueba", "<p>Si te llegó este correo, los envíos automáticos funcionan.</p>"));
+      return r.n ? json({ ok: true, enviados: r.n, errores: r.errs }) : json({ error: r.errs.join(" · ") || "No se envió nada." });
+    }
+
+    // El resto de los tipos trabaja con un préstamo
+    let p: Record<string, any> | null = null;
+    if (tipo === "aviso_devolucion") {
+      const cod = String(b.codigo || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+      const r = await db.from("prestamos").select("*").eq("maquina", String(b.maquina || "").toUpperCase())
+        .eq("estado", "por_revisar").order("devuelto_en", { ascending: false }).limit(1).maybeSingle();
+      p = r.data;
+      if (!p || p.codigo.replace("-", "") !== cod) return json({ error: "Préstamo no encontrado." }, 404);
+      if (p.envios?.aviso_devolucion) return json({ ok: true, enviados: 0 });
+      if (Date.now() - Date.parse(p.devuelto_en) > 30 * 60 * 1000) return json({ ok: true, enviados: 0 });
+    } else {
+      const r = await db.from("prestamos").select("*").eq("id", String(b.prestamo || "")).maybeSingle();
+      p = r.data;
+      if (!p) return json({ error: "Préstamo no encontrado." }, 404);
+    }
+    const mr = await db.from("maquinas").select("code,nombre").eq("code", p.maquina).maybeSingle();
+    const mq = mr.data || { code: p.maquina, nombre: p.maquina };
+    const equipo = `${esc(mq.code)} · ${esc(mq.nombre)}`;
+    const sitio = String(b.sitio || "").startsWith("https://") ? String(b.sitio) : "";
+    let res = { n: 0, errs: [] as string[] };
+
+    if (tipo === "codigo") {
+      if (!MAIL.test(p.correo || "")) return json({ error: "Este préstamo no tiene correo de quien recibe." });
+      const link = sitio ? `${sitio}#equipo-${mq.code}` : "";
+      res = await enviar([p.correo], `Préstamo ${mq.code}: tu código de devolución`, caja("Tu préstamo", `
+        <p>Hola ${esc(p.cliente)}, recibiste el equipo <b>${equipo}</b>.</p>
+        <p>Código de préstamo:</p><p style="font-size:28px;font-family:monospace;letter-spacing:3px;margin:4px 0 12px"><b>${esc(p.codigo)}</b></p>
+        <p>Entrega: ${fecha(p.entrega)} · Devolución: <b>${fecha(p.devolucion)}</b></p>
+        <p>Para devolverlo, escanea el QR de cualquier cable${link ? ` o abre <a href="${esc(link)}">este link</a>` : ""} e ingresa el código.</p>`));
+    } else if (tipo === "aviso_prestamo") {
+      res = await enviar(lista, `Aviso: ${mq.code} prestada a ${p.cliente}`, caja("Equipo prestado",
+        `<p><b>${equipo}</b> se prestó a ${esc(p.cliente)}.</p><p>Entrega: ${fecha(p.entrega)} · Devolución: ${fecha(p.devolucion)}</p>`));
+    } else if (tipo === "aviso_devolucion") {
+      res = await enviar(lista, `Aviso: ${mq.code} devuelta, por revisar`, caja("Equipo devuelto",
+        `<p>${esc(p.cliente)} devolvió <b>${equipo}</b>. Falta que el encargado revise las fotos y dé el OK.</p>`));
+    } else if (tipo === "ficha") {
+      const pdf = String(b.pdf || "");
+      if (!pdf || pdf.length > 14_000_000) return json({ error: "Falta el PDF o es demasiado grande." });
+      const para = [...lista, ...(MAIL.test(p.correo || "") && b.incluirCliente !== false ? [p.correo] : [])];
+      if (!para.length) return json({ error: "No hay correos a quién enviar." });
+      const est = p.estado === "incidencia" ? "con una incidencia abierta" : p.resultado === "incidencia" ? "con una incidencia resuelta" : "conforme";
+      res = await enviar(para, `Ficha del préstamo ${mq.code} · ${p.cliente}`, caja("Ficha del préstamo", `
+        <p>Adjuntamos la ficha del préstamo de <b>${equipo}</b> a ${esc(p.cliente)}.</p>
+        <p>Entrega: ${fecha(p.entrega)} · Devolución: ${fecha(p.devolucion)} · Resultado: <b>${est}</b></p>
+        ${b.nota ? `<p>Nota del encargado: ${esc(b.nota)}</p>` : ""}`),
+        { name: `ficha-${mq.code}-${p.entrega}.pdf`, content: pdf });
+    } else return json({ error: "Tipo de correo desconocido." }, 400);
+
+    if (res.n) {
+      const envios = { ...(p.envios || {}), [tipo]: new Date().toISOString() };
+      await db.from("prestamos").update({ envios }).eq("id", p.id);
+    }
+    return res.n ? json({ ok: true, enviados: res.n, errores: res.errs }) : json({ error: res.errs.join(" · ") || "No había correos válidos." });
+  } catch (e) {
+    return json({ error: "Error en la función: " + ((e as Error)?.message || e) }, 500);
+  }
+});
