@@ -609,7 +609,7 @@ function rRegistro(){
   <section class="mcard"><h2 class="h3" style="margin:0 0 4px">Correos de envío</h2><p class="hint" style="margin:0 0 10px">Estos correos reciben siempre los avisos de préstamo y devolución, y la ficha PDF al cerrar cada préstamo (después de que la revises y confirmes).</p>
   <div class="mlist">${L.length?L.map(x=>`<span class="mchip">${esc(x)}<button data-a="cdel" data-c="${esc(x)}" aria-label="Quitar ${esc(x)}">×</button></span>`).join(''):'<span class="hint">Aún no hay correos.</span>'}</div>
   <div class="mrow"><input id="cnew" type="email" inputmode="email" placeholder="correo@ejemplo.cl" aria-label="Nuevo correo"><button data-a="cadd">Agregar</button></div>
-  <div class="mrow"><input id="crem" type="email" inputmode="email" value="${esc(S.cor.remitente||'')}" placeholder="Correo que envía (verificado en Brevo)" aria-label="Correo remitente"><button data-a="crem">Guardar remitente</button></div>
+  <div class="mrow"><input id="crem" type="email" inputmode="email" value="${esc(S.cor.remitente||'')}" placeholder="Correo que envía (solo si usas Brevo)" aria-label="Correo remitente"><button data-a="crem">Guardar remitente</button></div>
   <p class="err" id="cerr2"></p><button class="gh" data-a="cprueba" style="font-size:14px">Enviar correo de prueba</button></section>`;
   if(!ps.length)return h+'<p class="empty1">Aún no hay préstamos. Presta una máquina desde el panel.</p>';
   return h+`<table class="tb stack"><thead><tr><th>Máquina</th><th>Cliente</th><th>Entregada</th><th>Devolución</th><th>Resultado</th></tr></thead><tbody>${ps.map(p=>{const m=S.maq[p.maquina];
