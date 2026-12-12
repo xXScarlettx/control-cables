@@ -46,6 +46,10 @@ create table if not exists public.prestamos (
 create unique index if not exists prestamos_codigo_activo
   on public.prestamos (codigo) where estado = 'en_uso';
 
+-- Correos: el de quien recibe y qué correos ya se enviaron
+alter table public.prestamos add column if not exists correo text;
+alter table public.prestamos add column if not exists envios jsonb not null default '{}';
+
 create table if not exists public.config (
   clave text primary key,
   valor jsonb
