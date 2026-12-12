@@ -98,6 +98,7 @@ html.vfoto .apin{background-attachment:scroll!important}
 .apprev .apin .fab{position:absolute}.apprev .aptag{position:absolute;right:8px;bottom:8px;z-index:3;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:rgba(4,32,63,.85);color:#fff}
 .apctl{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--card)}
 .aprow{display:flex;align-items:center;gap:10px}.aprow input[type=range]{flex:1;accent-color:var(--ink);min-height:0}
+.apdn{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 14px}.apdn button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;font-weight:600}.apdn button .apico{color:currentColor}.apdn button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .apico{width:22px;height:22px;flex:none;color:var(--mute)}.apval{font-size:12px;color:var(--mute);margin:4px 0 12px}
 .apfoto{display:none;margin-top:10px;padding:10px;border:1px dashed var(--line);border-radius:12px;align-items:center;gap:10px}.apfoto.on{display:flex}
 .apfoto .thumb{width:64px;height:40px;border-radius:8px;background:var(--bg) center/cover;flex:none;border:1px solid var(--line)}
@@ -866,7 +867,7 @@ function apSync(){const a=AP_D;if(!a)return;apUsar(a);const ck=colKey(a.color);
   document.querySelectorAll('[data-a=apest]').forEach(b=>{const on=b.dataset.k===a.estilo;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
   document.querySelectorAll('[data-a=apcol]').forEach(b=>{const on=b.dataset.k===ck;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
   document.querySelectorAll('[data-a=apbst]').forEach(b=>{const on=b.dataset.k===(a.bst||'');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
-  const t=$('#aptema');if(t)t.value=temaVal(a.tema);const tv=$('#aptemav');if(tv)tv.textContent=a.tema==='light'?'Modo claro':a.tema==='dark'?'Modo oscuro':'Automático (igual que tu equipo)';
+  {const tr=a.tema==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):a.tema;document.querySelectorAll('[data-a=aptm]').forEach(x=>{const on=x.dataset.k===tr;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)})}
   const o=$('#apop');if(o){o.value=Math.round(a.op*100);o.disabled=a.estilo==='clasico'}const ov=$('#apopv');if(ov)ov.textContent=a.estilo==='clasico'?'Elige Vidrio o Vidrio + Foto para ajustar la opacidad.':'Opacidad del vidrio: '+Math.round(a.op*100)+'%';
   const bo=$('#apbor');if(bo)bo.checked=!!(a.color&&a.color.borde);const cc=$('#apcolor');if(cc&&a.color&&a.color.c)cc.value=a.color.c;
   const fz=$('#apfoto');if(fz){fz.classList.toggle('on',a.estilo==='foto');const th=fz.querySelector('.thumb');if(th)th.style.backgroundImage=a.foto?'url("'+a.foto+'")':'';const tx=fz.querySelector('.aptx');if(tx)tx.textContent=a.foto?'Foto lista: se verá vidriosa detrás de las tarjetas.':'Elige una foto para el fondo.'}
@@ -883,7 +884,7 @@ function sAjustes(){AP_0=apLeer();AP_D=JSON.parse(JSON.stringify(AP_0));AP_H=nul
   </div><div class="apR">
    <div class="apprev" id="apprev"><span class="aptag">Así se verá tu Inicio</span></div>
    <div class="apctl">
-    <b>Modo claro / oscuro</b><div class="aprow" style="margin-top:8px">${SOL}<input type="range" id="aptema" min="0" max="2" step="1" aria-label="Modo: claro, automático u oscuro">${LUNA}</div><p class="apval" id="aptemav"></p>
+    <b>Modo claro / oscuro</b><div class="apdn" role="group" aria-label="Modo día o noche"><button type="button" data-a="aptm" data-k="light" aria-pressed="false">${SOL}<span>Día</span></button><button type="button" data-a="aptm" data-k="dark" aria-pressed="false">${LUNA}<span>Noche</span></button></div>
     <b>Opacidad</b><div class="aprow" style="margin-top:8px"><span class="apico" style="font-size:11px;display:grid;place-items:center">20%</span><input type="range" id="apop" min="20" max="90" step="1" aria-label="Opacidad del vidrio"><span class="apico" style="font-size:11px;display:grid;place-items:center">90%</span></div><p class="apval" id="apopv"></p>
     <div class="apfoto" id="apfoto"><span class="thumb"></span><div style="flex:1;min-width:0"><b>Foto de fondo</b><br><small class="aptx" style="color:var(--mute)"></small></div><label class="btn" style="flex:none;cursor:pointer">Elegir foto<input type="file" id="apfotoin" accept="image/*" hidden></label></div>
     <b style="display:block;margin-top:12px">Tu color</b><div class="aprow" style="margin-top:8px"><input type="color" id="apcolor" value="#2f5d9c" aria-label="Elegir tu color" style="width:52px;height:40px;padding:2px;border-radius:8px;border:1px solid var(--line);background:none;flex:none"><label class="chk"><input type="checkbox" id="apbor"> Solo contorno</label></div>
@@ -1095,6 +1096,7 @@ document.addEventListener('click',async e=>{
   case 'ajustes':sAjustes();break;
   case 'apest':{AP_D.estilo=b.dataset.k;if(AP_D.estilo==='foto'&&!AP_D.foto){const f=$('#apfotoin');if(f)f.click()}AP_H=null;apSync();break}
   case 'apcol':{const P=COLS[b.dataset.k];if(!P)break;AP_D.color=P.v?{...P.v}:null;AP_H=null;apSync();break}
+  case 'aptm':{AP_D.tema=b.dataset.k;AP_H=null;apSync();break}
   case 'apbst':{AP_D.bst=b.dataset.k||null;AP_H=null;apSync();break}
   case 'aprst':{AP_D=JSON.parse(JSON.stringify(AP_DEF));AP_H=null;apSync();toast('Valores por defecto (toca Aplicar para guardarlos)');break}
   case 'apcan':cerrar();break;
