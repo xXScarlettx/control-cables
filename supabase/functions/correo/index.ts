@@ -93,6 +93,25 @@ Deno.serve(async (req) => {
       return { n, errs };
     };
 
+    if (tipo === "estado") {
+      // Comprueba que el envío responde, sin mandar ningún correo.
+      try {
+        if (usaGmail) {
+          const r = await fetch(gUrl, { method: "POST", headers: { "content-type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ secreto: gSec, para: "", asunto: "ping", html: "" }), redirect: "follow" });
+          const t = await r.text();
+          let o: { ok?: boolean; error?: string } = {};
+          try { o = JSON.parse(t); } catch { return json({ ok: true, estado: "offline", motivo: "el script de Gmail no responde (HTTP " + r.status + ")" }); }
+          if (o.error === "No autorizado.") return json({ ok: true, estado: "offline", motivo: "la clave GMAIL_SECRETO no coincide con el script" });
+          return json({ ok: true, estado: "online", via: "gmail" });
+        }
+        const r = await fetch("https://api.brevo.com/v3/account", { headers: { "api-key": key, accept: "application/json" } });
+        return json({ ok: true, estado: r.ok ? "online" : "offline", via: "brevo", motivo: r.ok ? "" : "Brevo respondió " + r.status });
+      } catch (e) {
+        return json({ ok: true, estado: "offline", motivo: "no se pudo conectar: " + ((e as Error)?.message || e) });
+      }
+    }
+
     if (tipo === "prueba") {
       const para = lista.length ? lista : (MAIL.test(remitente) ? [remitente] : []);
       if (!para.length) return json({ error: "Agrega al menos un correo en la lista para la prueba." });
