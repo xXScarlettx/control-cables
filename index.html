@@ -266,7 +266,7 @@ function hojaSvg(m){
   return `<?xml version="1.0" encoding="UTF-8"?><svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="100%" height="100%" fill="#fff"/>${g}</svg>`;
 }
 
-function ruta(){const h=location.hash.slice(1),rest=h.split('-').slice(1).join('-').toUpperCase();if(h==='entrar')return['entrar'];if(/^(devolver|usuario)/.test(h))return['devolver',rest];if(h.startsWith('ficha')&&!cliVista())return['equipo',rest];if(h.startsWith('equipo'))return[cliVista()||(esCel()&&enUso(rest.split('-')[0]))?'devolver':'equipo',rest];if(cliVista())return['devolver',''];return[h==='registro'||h==='flujo'?h:'panel']}
+function ruta(){const h=location.hash.slice(1),rest=h.split('-').slice(1).join('-').toUpperCase();if(h==='entrar')return['entrar'];if(/^(devolver|usuario)/.test(h))return['devolver',rest];if(h.startsWith('ficha')&&!cliVista())return['equipo',rest];if(h.startsWith('equipo'))return[cliVista()?'devolver':'equipo',rest];if(cliVista())return['devolver',''];return[h==='registro'||h==='flujo'?h:'panel']}
 function render(){
   const[r,arg]=ruta();
   document.querySelectorAll('#nav a').forEach(a=>{a.classList.toggle('on',a.dataset.r===(r==='equipo'?'panel':r));a.hidden=cliVista()&&!['devolver','entrar'].includes(a.dataset.r);if(a.dataset.r==='entrar')a.textContent=rol==='encargado'?'Cuenta':'Encargado'});
@@ -310,7 +310,7 @@ function card(m){
   else if(e.k==='libre')a=`<button class="pri" data-a="prestar" data-c="${C}">Prestar</button><button data-a="etq" data-c="${C}">Etiquetas</button><button class="gh" data-a="baja" data-c="${C}">Dar de baja</button>`;
   else if(e.k==='rev')a=`<button class="pri" data-a="rev" data-p="${esc(p.id)}">Revisar y dar OK</button>`;
   else if(e.k==='prob'&&p.estado==='incidencia')a=`<button class="pri" data-a="rev" data-p="${esc(p.id)}">Ver incidencia</button>`;
-  else if(e.k!=='baja')a=`<a class="btn pri" href="#devolver-${C}">${esCel()?'Ingresar estado':'Registrar devolución'}</a>${p&&p.codigo?`<button data-a="vercod" data-p="${esc(p.id)}">Código</button>`:''}<button data-a="etq" data-c="${C}">Etiquetas</button>`;
+  else if(e.k!=='baja')a=`${p&&p.codigo?`<button class="pri" data-a="vercod" data-p="${esc(p.id)}">Código</button>`:''}<button data-a="etq" data-c="${C}">Etiquetas</button>`;
   else a=`<button data-a="etq" data-c="${C}">Etiquetas</button>`;
   return `<article class="mc s-${e.c}"><a class="pic" href="#equipo-${C}" aria-label="Ficha de ${esc(m.nombre)}">${f?`<img src="${esc(f)}" alt="Foto de ${esc(m.nombre)}">`:'<svg aria-hidden="true"><use href="#maq"/></svg>'}<span class="pill">${e.t}</span></a><div class="mb"><p class="code">${C}${m.ejemplo?' <span class="ejt">ejemplo</span>':''}</p><h3><a class="tl" href="#equipo-${C}">${esc(m.nombre)}</a></h3>${info}<div class="plugs" aria-label="Estado de los cables">${plugs(m,e)}</div><div class="acts">${a}</div></div></article>`;
 }
@@ -461,7 +461,7 @@ function rFicha(arg){
   else if(e.k==='libre')acc=`<button class="pri" data-a="prestar" data-c="${C}">Prestar</button>`;
   else if(e.k==='rev')acc=`<button class="pri" data-a="rev" data-p="${esc(p.id)}">Revisar y dar OK</button>`;
   else if(p&&p.estado==='incidencia')acc=`<button class="pri" data-a="rev" data-p="${esc(p.id)}">Ver incidencia</button>`;
-  else if(p)acc=`<a class="btn pri" href="#devolver-${C}">${esCel()?'Ingresar estado':'Registrar devolución'}</a>${p.codigo?`<button data-a="vercod" data-p="${esc(p.id)}">Código ${esc(p.codigo)}</button><a class="btn" href="#usuario-${C}">Ver como usuario</a>`:''}`;
+  else if(p)acc=`<p class="hint" style="margin:0 0 8px;width:100%">En uso: cuando quien lo recibió envíe la devolución con sus fotos, aquí aparecerá <b>Revisar y dar OK</b>.</p>${p.codigo?`<button data-a="vercod" data-p="${esc(p.id)}">Código ${esc(p.codigo)}</button><a class="btn" href="#usuario-${C}">Ver como usuario</a>`:''}`;
   const ps=Object.values(S.pre).filter(x=>x.maquina===m.code).sort((a,b)=>b.creado-a.creado);
   return `<div class="head">${back}<h1>${esc(m.nombre)}</h1></div>
   <div class="mcode"><span>Código de la máquina</span><b class="mono">${C}</b><button data-a="copiar" data-l="${C}">Copiar</button><small>El usuario lo escribe en "Devolver" para abrir este equipo.</small></div>
