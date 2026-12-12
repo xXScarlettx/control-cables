@@ -104,6 +104,7 @@ html.vfoto .apin{background-attachment:scroll!important}
 .swo.prev{outline:2px dashed var(--mute);outline-offset:2px}
 @media(max-width:860px){.apg{grid-template-columns:minmax(0,1fr)}.apR{position:static;order:-1}.apgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .mcard.eqbox{margin:18px 0 6px;padding:18px}.eqbox .h2{margin-top:22px}.eqbox .links .lk input{min-width:0}
+html.vidrio #sh.shsol{background:light-dark(#ffffff,#0b1424)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 html.vidrio .eqbox{background:light-dark(#ffffff,#0b1424)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 html.vidrio .regcor{background:light-dark(#ffffff,#0b1424)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}html.vidrio .regcor .mtab .ml{color:var(--ink)}
 html.vidrio .sh .shf{background:transparent!important;backdrop-filter:none;border-top-color:light-dark(rgba(10,42,82,.12),rgba(255,255,255,.12))}
@@ -885,13 +886,14 @@ function sAjustes(){AP_0=apLeer();AP_D=JSON.parse(JSON.stringify(AP_0));AP_H=nul
   <div class="shf"><button data-a="aprst">Restablecer</button><button data-a="apcan">Cancelar</button><button class="pri" data-a="apok">Aplicar</button></div>`,'Apariencia');
   $('#sh').classList.add('shwide');apSync();requestAnimationFrame(()=>{apPrev();apSync()})}
 function abrir(h,label){$('#sh').innerHTML=h;$('#sh').setAttribute('aria-label',label||'Detalle');$('#ov').hidden=false;document.body.classList.add('lock');const x=$('#sh .x');if(x)x.focus()}
-function cerrar(){if(AP_D){AP_D=null;apUsar(AP_0)}$('#sh').classList.remove('shwide');$('#ov').hidden=true;$('#sh').innerHTML='';document.body.classList.remove('lock');if(SS&&SS.kind==='sal')SS=SS.prev||null}
+function cerrar(){if(AP_D){AP_D=null;apUsar(AP_0)}$('#sh').classList.remove('shwide','shsol');$('#ov').hidden=true;$('#sh').innerHTML='';document.body.classList.remove('lock');if(SS&&SS.kind==='sal')SS=SS.prev||null}
 const X='<button class="x" data-a="cerrar" aria-label="Cerrar">×</button>';
 
 function sNueva(){
   abrir(`<div class="shh"><h2>Nuevo equipo</h2>${X}</div><p class="sub">Se crea la ficha del equipo con su código (M + número) y el de sus 6 cables (código del equipo + C + número). Ningún código se repite. Después ingresas sus fotos y datos en su ficha.</p>
   <label class="f">Nombre del equipo<input id="nnom" placeholder="Generador portátil 5 kW" autocomplete="off"></label><p class="err" id="nerr"></p>
   <div class="shf"><button data-a="cerrar">Cancelar</button><button class="pri" data-a="registrar">Crear equipo</button></div>`,'Nuevo equipo');
+  $('#sh').classList.add('shsol');
   setTimeout(()=>{const n=$('#nnom');if(n)n.focus()},60);
 }
 function sEtq(code,nueva){
