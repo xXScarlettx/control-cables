@@ -609,7 +609,7 @@ function sConfirmar(){
   <div class="shf" style="margin-top:12px"><button data-a="calno">Cancelar</button><button class="pri" data-a="confirmar">Aceptar</button></div></div></div>`,cli?'Confirmar estado':'Ingresar estado');
 }
 const MAIL=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const DEST=()=>(S.cor.lista||[]).map(x=>typeof x==='string'?{m:x,p:true,d:true,f:true}:x).filter(x=>x&&MAIL.test(x.m||''));
+const DEST=()=>(S.cor.lista||[]).map(x=>typeof x==='string'?{m:x,p:true,r:true,d:true,f:true}:x).filter(x=>x&&MAIL.test(x.m||''));
 const REMITENTE='registrocentroenvios@gmail.com';
 const lsGet=k=>{try{return localStorage.getItem('cc-'+k)}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem('cc-'+k,v)}catch(e){}};
 async function invocar(tipo,extra){
@@ -663,13 +663,13 @@ function resultado(p){if(p.estado==='en_uso')return 'En uso';if(p.estado==='por_
 const rcol=p=>p.estado==='en_uso'||p.estado==='por_revisar'?'use':(p.estado==='incidencia'||p.resultado==='incidencia'||p.atraso)?'bad':'ok';
 function rRegistro(){
   const ps=Object.values(S.pre).sort((a,b)=>b.creado-a.creado);
-  const L=DEST(),cb=(x,k)=>`<input type="checkbox" data-a="ctog" data-c="${esc(x.m)}" data-k="${k}" ${x[k]!==false?'checked':''} aria-label="${k==='p'?'Préstamos':k==='d'?'Devolución':'Ficha PDF'} para ${esc(x.m)}">`;
+  const L=DEST(),cb=(x,k)=>`<input type="checkbox" data-a="ctog" data-c="${esc(x.m)}" data-k="${k}" ${x[k]!==false?'checked':''} aria-label="${k==='p'?'Préstamos':k==='r'?'Recordatorio 1 día antes':k==='d'?'Devolución':'Ficha PDF'} para ${esc(x.m)}">`;
   const h=`<div class="head"><h1>Registro</h1><p class="sum">${pl(ps.length,'préstamo','préstamos')} · toca una fila para ver las fotos de salida y devolución</p></div>`;
-  const corBody=`<div class="mbody"><p class="hint" style="margin:0 0 10px">Estos correos reciben siempre los avisos de préstamo, devolución y la ficha PDF que marques. La ficha se envía solo después de que la revises y toques Confirmar envío.</p>
+  const corBody=`<div class="mbody"><p class="hint" style="margin:0 0 10px">Estos correos reciben los avisos que marques: préstamo, recordatorio 1 día antes de la devolución, devolución y ficha PDF. Quien recibe el equipo también recibe el aviso de préstamo y el recordatorio, si dejaste su correo. La ficha se envía solo después de que la revises y toques Confirmar envío.</p>
   <div class="msend"><span class="mi">✉</span><div style="min-width:0"><small>Correo que los enviará</small><b>${esc(REMITENTE)}</b></div><span class="tag ok" style="margin-left:auto">Gmail</span></div>
   <label class="f" style="margin:0">Registro de correo<div class="mrow" style="margin-top:4px"><input id="cnew" type="email" inputmode="email" placeholder="nombre@empresa.cl" aria-label="Nuevo correo"><button data-a="cadd">Agregar</button></div></label>
   <p class="err" id="cerr2"></p>
-  ${L.length?`<table class="mtab"><colgroup><col style="width:40%"><col style="width:19%"><col style="width:21%"><col style="width:14%"><col style="width:6%"></colgroup><thead><tr><th>Correo</th><th>Préstamos</th><th>Devolución</th><th>Ficha PDF</th><th></th></tr></thead><tbody>${L.map(x=>`<tr><td><span class="ml" title="${esc(x.m)}">${esc(x.m)}</span></td><td>${cb(x,'p')}</td><td>${cb(x,'d')}</td><td>${cb(x,'f')}</td><td><button class="mx" data-a="cdel" data-c="${esc(x.m)}" aria-label="Quitar ${esc(x.m)}">×</button></td></tr>${S.corDel===x.m?`<tr class="mconf"><td colspan="5"><p>¿Estás segura de que quieres eliminar <b>${esc(x.m)}</b>? Dejará de recibir los correos.</p><div><button data-a="cdelno">Cancelar</button><button class="dan" data-a="cdelsi" data-c="${esc(x.m)}">Eliminar</button></div></td></tr>`:''}`).join('')}</tbody></table>`:'<p class="hint">Aún no hay correos. Agrega el primero arriba.</p>'}
+  ${L.length?`<table class="mtab"><colgroup><col style="width:34%"><col style="width:16%"><col style="width:17%"><col style="width:16%"><col style="width:11%"><col style="width:6%"></colgroup><thead><tr><th>Correo</th><th>Préstamos</th><th title="Aviso 1 día antes de la fecha de devolución">Aviso<br>1 día antes</th><th>Devolución</th><th>Ficha PDF</th><th></th></tr></thead><tbody>${L.map(x=>`<tr><td><span class="ml" title="${esc(x.m)}">${esc(x.m)}</span></td><td>${cb(x,'p')}</td><td>${cb(x,'r')}</td><td>${cb(x,'d')}</td><td>${cb(x,'f')}</td><td><button class="mx" data-a="cdel" data-c="${esc(x.m)}" aria-label="Quitar ${esc(x.m)}">×</button></td></tr>${S.corDel===x.m?`<tr class="mconf"><td colspan="5"><p>¿Estás segura de que quieres eliminar <b>${esc(x.m)}</b>? Dejará de recibir los correos.</p><div><button data-a="cdelno">Cancelar</button><button class="dan" data-a="cdelsi" data-c="${esc(x.m)}">Eliminar</button></div></td></tr>`:''}`).join('')}</tbody></table>`:'<p class="hint">Aún no hay correos. Agrega el primero arriba.</p>'}
   <button class="gh" data-a="cprueba" style="font-size:14px;margin-top:6px">Enviar correo de prueba</button></div>`;
   const tabla=`<table class="tb stack"><thead><tr><th>Máquina</th><th>Cliente</th><th>Entregada</th><th>Devolución</th><th>Resultado</th></tr></thead><tbody>${ps.map(p=>{const m=S.maq[p.maquina];
     return `<tr data-a="rev" data-p="${esc(p.id)}" tabindex="0"><td data-l="Máquina"><b class="mono">${esc(p.maquina)}</b> ${esc(m?m.nombre:'')}</td><td data-l="Cliente">${esc(p.cliente)}</td><td data-l="Entregada">${fFA(p.entrega)}</td><td data-l="Devolución">${fFA(p.devolucion)}</td><td data-l="Resultado"><span class="tag ${rcol(p)}">${resultado(p)}</span></td></tr>`}).join('')}</tbody></table>`;
@@ -830,7 +830,7 @@ document.addEventListener('click',async e=>{
     if(er.length){$('#cerr').textContent=er.join(' ');break}
     const m=S.maq[SS.code],sal={...FS.fotos};const id='P'+Date.now().toString(36);
     cerrar();const okp=await put('prestamos',id,{id,maquina:m.code,cliente:cli,entrega:en,devolucion:dv,estado:'en_uso',codigo:generarCodigo(),salida:sal,correo:mail,envios:{},creado:Date.now()});
-    if(sal[m.code])await put('maquinas',m.code,{...m,foto:sal[m.code].url});if(okp){sCodigo(id);if(DEST().some(x=>x.p!==false))invocar('aviso_prestamo',{prestamo:id}).then(r=>{if(r.error)toast('Aviso por correo no enviado: '+r.error)})}break}
+    if(sal[m.code])await put('maquinas',m.code,{...m,foto:sal[m.code].url});if(okp){sCodigo(id);if(DEST().some(x=>x.p!==false)||MAIL.test(mail))invocar('aviso_prestamo',{prestamo:id}).then(r=>{if(r.error)toast('Aviso por correo no enviado: '+r.error)})}break}
   case 'enviar':sConfirmar();break;
   case 'pver':{const inp=$('#pclave'),er=$('#pperr'),v=inp?inp.value:'';if(!v){er.textContent='Escribe la contraseña.';inp.focus();break}
     if(S.local||!sb){er.textContent='Este apartado necesita la conexión con Supabase.';break}
@@ -857,7 +857,7 @@ document.addEventListener('click',async e=>{
     const p=S.pre[CORREO.id];if(p)S.pre[CORREO.id]={...p,envios:{...(p.envios||{}),[CORREO.tipo]:new Date().toISOString()}};CORREO=null;cerrar();toast(`Correo enviado (${pl(r.enviados||1,'destinatario','destinatarios')})`);break}
   case 'cadd':{const i=$('#cnew'),v=((i&&i.value)||'').trim().toLowerCase(),ce=$('#cerr2');if(!MAIL.test(v)){if(ce)ce.textContent='Escribe un correo válido.';break}
     if(DEST().some(x=>x.m===v)){if(ce)ce.textContent='Ese correo ya está en la lista.';break}
-    await put('config','correos',{...S.cor,lista:[...DEST(),{m:v,p:true,d:true,f:true}]});toast('Correo agregado');break}
+    await put('config','correos',{...S.cor,lista:[...DEST(),{m:v,p:true,r:true,d:true,f:true}]});toast('Correo agregado');break}
   case 'cortog':lsSet('corCol',lsGet('corCol')==='1'?'0':'1');render();break;
   case 'cdel':S.corDel=c;render();break;
   case 'cdelno':S.corDel=null;render();break;
