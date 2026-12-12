@@ -708,7 +708,7 @@ function sAvatar(){const av=me&&okAv(me.avatarUrl);
   abrir(`<div class="shh"><h2>Tu foto</h2><button class="x" data-a="cerrar" aria-label="Cerrar">×</button></div>
   <div class="avbig">${av?`<img src="${esc(av)}" alt="Tu foto actual">`:'E'}</div>
   <p class="sub" style="text-align:center">Es la foto que aparece junto a tu nombre en el panel.</p><p class="err" id="averr" role="alert"></p>
-  <div class="shf"><button data-a="cerrar">Volver</button>${av?'<button data-a="avquitar">Quitar foto</button><button data-a="avajustar">Ajustar</button>':''}<label class="btn pri avpick">Cambiar foto<input id="avfile" type="file" accept="image/*" hidden></label></div>`,'Tu foto')}
+  <div class="shf"><button data-a="cerrar">Volver</button>${av?'<button data-a="avquitar">Quitar foto</button>':''}<label class="btn pri avpick">Cambiar foto<input id="avfile" type="file" accept="image/*" hidden></label></div>`,'Tu foto')}
 let AE=null;
 function sAvEdit(src,rev){const im=new Image();im.onload=()=>{AE={im,z:1,x:0,y:0,url:rev||''};
   abrir(`<div class="shh"><h2>Ajusta tu foto</h2></div><p class="sub" style="text-align:center">Arrastra la imagen para recolocarla y usa la barra para agrandarla o achicarla.</p>
@@ -721,7 +721,7 @@ function aeDraw(){const c=$('#aecv');if(!c||!AE)return;const{w,h,S0}=aeLim(),g=c
 function aeZoom(z){if(!AE)return;AE.z=Math.max(1,Math.min(4,z));const r=$('#aezoom');if(r)r.value=AE.z;aeDraw()}
 function recortarAv(f){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const n=160,c=document.createElement('canvas');c.width=c.height=n;const k=Math.min(im.width,im.height);c.getContext('2d').drawImage(im,(im.width-k)/2,(im.height-k)/2,k,k,0,0,n,n);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.8))};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('No se pudo leer esa imagen.'))};im.src=u})}
 function aeExport(){const c=$('#aecv'),o=document.createElement('canvas');o.width=o.height=256;o.getContext('2d').drawImage(c,0,0,256,256);return o.toDataURL('image/jpeg',.85)}
-async function guardarAv(url){if(!S.local&&sb){const{error}=await sb.auth.updateUser({data:{avatar:url}});if(error)throw error}me.avatarUrl=url;lsSet('av',url)}
+async function guardarAv(url){if(!S.local&&sb){const{error}=await sb.from('config').upsert({clave:'avatar:'+me.id,valor:{url}});if(error)throw error;sb.auth.updateUser({data:{avatar:null}}).catch(()=>{})}me.avatarUrl=url;lsSet('av',url)}
 function abrir(h,label){$('#sh').innerHTML=h;$('#sh').setAttribute('aria-label',label||'Detalle');$('#ov').hidden=false;document.body.classList.add('lock');const x=$('#sh .x');if(x)x.focus()}
 function cerrar(){$('#ov').hidden=true;$('#sh').innerHTML='';document.body.classList.remove('lock');if(SS&&SS.kind==='sal')SS=SS.prev||null}
 const X='<button class="x" data-a="cerrar" aria-label="Cerrar">×</button>';
@@ -841,7 +841,7 @@ document.addEventListener('click',async e=>{
     const r=a==='login'?await sb.auth.signInWithPassword({email:em.trim(),password:pw}):await sb.auth.signUp({email:em.trim(),password:pw,options:{emailRedirectTo:BASE}});
     if(r.error){le.textContent=r.error.message;b.textContent=a==='login'?'Entrar':'Crear cuenta nueva';break}
     if(a==='signup'&&!r.data.session){le.style.color='var(--ok)';le.textContent='Te enviamos un correo para confirmar la cuenta. Ábrelo y después entra aquí.';b.textContent='Crear cuenta nueva'}break}
-  case 'salir':{await sb.auth.signOut();location.hash='entrar';break}
+  case 'salir':{await sb.auth.signOut({scope:'local'});location.hash='entrar';break}
   case 'vercod':sCodigo(pid);break;
   case 'mir':{const v=(($('#mcod')||{}).value||'').toUpperCase().replace(/\s+/g,''),me_=$('#merr');if(!/^[A-Z0-9]{2,12}(-[A-Z0-9]{1,6})?$/.test(v)){if(me_)me_.innerHTML='<p class="stt bad">✗ Vuelve a intentarlo</p><p class="msg e">Escribe el código tal como aparece en la etiqueta, por ejemplo M001.</p>';break}location.hash='equipo-'+v;break}
   case 'escini':{const ok=c=>/^[A-Z0-9]{2,12}(-[A-Z0-9]{1,6})?$/.test(c);abrirScanner({texto:'Escanea el QR de un cable del equipo',onCode:c=>ok(c)?{ok:true,msg:'✓ '+c}:{ok:false,msg:'Ese QR no es de esta plataforma.'},listo:c=>{location.hash='equipo-'+c},fallback:msg=>{toast(msg);S.scanIni=true;const cam=$('#cam');cam.value='';cam.click()}});break}
@@ -899,7 +899,6 @@ document.addEventListener('click',async e=>{
     const r2=await sb.rpc('ver_perfiles',{clave:S.perfClave});if(!r2.error)S.perf=r2.data||[];render();
     toast(a==='pbqsi'?'✓ '+u.correo+' quedó bloqueado':'✓ '+u.correo+' puede volver a ingresar');break}
   case 'avmenu':sAvatar();break;
-  case 'avajustar':{const av=me&&okAv(me.avatarUrl);if(av)sAvEdit(av);break}
   case 'aezm':aeZoom(AE.z-0.2);break;
   case 'aezp':aeZoom(AE.z+0.2);break;
   case 'aecan':if(AE&&AE.url)URL.revokeObjectURL(AE.url);AE=null;sAvatar();break;
@@ -960,10 +959,10 @@ const maqDeHash=()=>{const h=location.hash.slice(1);if(!/^(devolver|equipo|usuar
 let tCarga=null;const recargar=()=>{clearTimeout(tCarga);tCarga=setTimeout(cargarTodo,400)};
 async function cargarTodo(){
   if(!sb||rol!=='encargado')return;
-  const[a,b,c]=await Promise.all([sb.from('maquinas').select('*'),sb.from('prestamos').select('*'),sb.from('config').select('*').in('clave',['politicas','correos'])]);
+  const[a,b,c]=await Promise.all([sb.from('maquinas').select('*'),sb.from('prestamos').select('*'),sb.from('config').select('*').in('clave',['politicas','correos',...(me&&me.id?['avatar:'+me.id]:[])])]);
   const er=a.error||b.error;if(er){banner('No pudimos leer los datos: '+er.message);return}
   if(portal)return;
-  S.cargado=true;S.maq=Object.fromEntries(a.data.map(r=>[r.code,DB2M(r)]));S.pre=Object.fromEntries(b.data.map(r=>[r.id,DB2P(r)]));const cf=Object.fromEntries((c.data||[]).map(x=>[x.clave,x.valor||{}]));S.pol=(cf.politicas&&cf.politicas.texto)||'';S.cor={lista:[],remitente:'',nombre:'Control de cables',...(cf.correos||{})};S.ready=true;banner('');render();firmar();
+  S.cargado=true;S.maq=Object.fromEntries(a.data.map(r=>[r.code,DB2M(r)]));S.pre=Object.fromEntries(b.data.map(r=>[r.id,DB2P(r)]));const cf=Object.fromEntries((c.data||[]).map(x=>[x.clave,x.valor||{}]));S.pol=(cf.politicas&&cf.politicas.texto)||'';S.cor={lista:[],remitente:'',nombre:'Control de cables',...(cf.correos||{})};if(me&&cf['avatar:'+me.id]&&'url' in cf['avatar:'+me.id])me.avatarUrl=cf['avatar:'+me.id].url||'';S.ready=true;banner('');render();firmar();
 }
 let canal=null;function suscribir(){if(canal||!sb)return;canal=sb.channel('cambios').on('postgres_changes',{event:'*',schema:'public',table:'maquinas'},recargar).on('postgres_changes',{event:'*',schema:'public',table:'prestamos'},recargar).subscribe()}
 async function abrirPortal(maq,codigo,silencioso){
@@ -978,6 +977,7 @@ async function abrirPortal(maq,codigo,silencioso){
 }
 function intentarPortal(){if(!sb||!cliVista())return;const maq=maqDeHash();if(!maq||(portal&&portal.maquina===maq))return;let c=null;try{c=localStorage.getItem('cod-'+maq)}catch(e){}if(c)abrirPortal(maq,c,true)}
 async function aplicarSesion(s){
+  if(s){const u=await sb.auth.getUser();if(u.error&&(u.error.status===403||/session/i.test(u.error.message||''))){await sb.auth.signOut({scope:'local'});toast('Tu sesión se cerró. Vuelve a entrar con tu correo.');s=null}}
   if(s){const r=await sb.rpc('reclamar_encargado');rol=r.data===true?'encargado':'cliente';me={id:s.user.id,name:s.user.email,avatarUrl:(s.user.user_metadata&&s.user.user_metadata.avatar)||''}}
   else{rol='cliente';me=null;S.maq={};S.pre={};canal&&sb.removeChannel(canal);canal=null}
   S.ready=rol!=='encargado';
