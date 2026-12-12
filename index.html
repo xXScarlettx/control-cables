@@ -400,7 +400,7 @@ async function guardarFoto(code,blob,manual,otro){
   catch(e){SS.stage={k:'error',code,msg:'No se pudo guardar la foto: '+((e&&e.message)||'intenta de nuevo')}}
   if(SS.kind==='sal')pintarFotos();else render();const st=$(scopeFotos()+' .stage');if(st)st.scrollIntoView({block:'start'});
 }
-const SC={st:null,raf:0,code:null,opts:null,t:0};
+const SC={st:null,raf:0,code:null,opts:null,t:0,seen:0};
 async function abrirScanner(opts){
   const el=$('#scan'),v=$('#scv'),st=$('#scst'),cap=$('#sccap');SC.opts=opts;SC.code=null;el.classList.remove('ok');cap.hidden=true;st.className='';st.textContent='Abriendo la cámara…';
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){opts.fallback&&opts.fallback('Este navegador no permite escanear en vivo.');return}
@@ -412,8 +412,9 @@ async function abrirScanner(opts){
   const c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});
   const loop=t=>{SC.raf=requestAnimationFrame(loop);if(t-SC.t<160||!v.videoWidth||typeof jsQR!=='function')return;SC.t=t;
     const k=Math.min(1,640/Math.max(v.videoWidth,v.videoHeight));c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);x.drawImage(v,0,0,c.width,c.height);
-    const r=jsQR(x.getImageData(0,0,c.width,c.height).data,c.width,c.height,{inversionAttempts:'dontInvert'});if(!r||!r.data)return;
-    const code=codigoDe(r.data);if(code===SC.code)return;const res=opts.onCode(code);if(!res)return;
+    const r=jsQR(x.getImageData(0,0,c.width,c.height).data,c.width,c.height,{inversionAttempts:'dontInvert'});
+    if(!r||!r.data){if(SC.code&&t-SC.seen>1500){SC.code=null;el.classList.remove('ok');cap.hidden=true;st.className='';st.textContent='Perdimos el QR. '+(opts.texto||'Apunta al código QR')}return}
+    const code=codigoDe(r.data);if(code===SC.code){SC.seen=t;return}SC.seen=t;const res=opts.onCode(code);if(!res)return;
     st.textContent=res.msg;st.className=res.ok?'ok':'e';
     if(res.ok){SC.code=code;el.classList.add('ok');try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}if(opts.capturar)cap.hidden=false;else{cerrarScanner();opts.listo&&opts.listo(code)}}
     else{SC.code=null;el.classList.remove('ok');cap.hidden=true}};
@@ -422,7 +423,12 @@ async function abrirScanner(opts){
 function cerrarScanner(){cancelAnimationFrame(SC.raf);if(SC.st)SC.st.getTracks().forEach(t=>t.stop());SC.st=null;const v=$('#scv');if(v)v.srcObject=null;$('#scan').hidden=true;if($('#ov').hidden)document.body.classList.remove('lock')}
 function fotoDeVideo(){const v=$('#scv');const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);return comprimir(c,sb?900:420,sb?.74:.62)}
 $('#sccan').addEventListener('click',cerrarScanner);
-$('#sccap').addEventListener('click',async()=>{const code=SC.code;if(!code)return;const blob=await fotoDeVideo(),tgt=SC.opts&&SC.opts.tgt;cerrarScanner();if(SS&&SS.stage)guardarFoto(code,blob,false,tgt&&tgt!==code?tgt:null)});
+$('#sccap').addEventListener('click',async()=>{const code=SC.code;if(!code)return;
+  if(!(SC.opts&&SC.opts.libre)&&typeof jsQR==='function'){const v=$('#scv'),k=Math.min(1,1280/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(v,0,0,c.width,c.height);
+    const r=jsQR(x.getImageData(0,0,c.width,c.height).data,c.width,c.height,{inversionAttempts:'attemptBoth'}),got=r&&r.data?codigoDe(r.data):null;
+    if(got!==code){const st=$('#scst');st.className='e';st.textContent=got?`✗ En la foto se ve la etiqueta ${got}, no la de ${nombreCable(code)} (${code}). Encuadra la etiqueta correcta y vuelve a capturar.`:`✗ En la foto no se ve el QR de ${nombreCable(code)} (${code}). Mantén la etiqueta visible al capturar.`;
+      SC.code=null;$('#scan').classList.remove('ok');$('#sccap').hidden=true;try{navigator.vibrate&&navigator.vibrate([40,60,40])}catch(e){}return}}
+  const blob=await fotoDeVideo(),tgt=SC.opts&&SC.opts.tgt;cerrarScanner();if(SS&&SS.stage)guardarFoto(code,blob,false,tgt&&tgt!==code?tgt:null)});
 window.addEventListener('hashchange',()=>{if(!$('#scan').hidden)cerrarScanner()});
 function escanearCables(tgt){
   const F=fotosDe();if(!F)return;const{m,its}=F;
