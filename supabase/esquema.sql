@@ -163,7 +163,7 @@ begin
   if not found then
     return jsonb_build_object('error', 'El préstamo ya no está abierto.');
   end if;
-  if v_cab <> v_maq || '-G' and not exists (select 1 from public.maquinas m, jsonb_array_elements(m.cables) c
+  if v_cab <> v_maq and v_cab <> v_maq || '-G' and not exists (select 1 from public.maquinas m, jsonb_array_elements(m.cables) c
                  where m.code = v_maq and c->>'code' = v_cab) then
     return jsonb_build_object('error', 'Ese cable no es de este equipo.');
   end if;
@@ -196,6 +196,9 @@ begin
    where m.code = v_maq and not (v_p.regreso ? (c->>'code'));
   if v_faltan > 0 then
     return jsonb_build_object('error', case when v_faltan = 1 then 'Falta 1 cable por fotografiar.' else 'Faltan ' || v_faltan || ' cables por fotografiar.' end);
+  end if;
+  if not (v_p.regreso ? v_maq) then
+    return jsonb_build_object('error', 'Falta la foto de la máquina completa.');
   end if;
   if not (v_p.regreso ? (v_maq || '-G')) then
     return jsonb_build_object('error', 'Falta la foto general de los 6 cables.');
