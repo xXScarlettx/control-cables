@@ -128,8 +128,11 @@ dl{margin:0;display:grid;gap:2px;font-size:14px}dl div{display:flex;justify-cont
 .mrow{display:flex;gap:8px;margin:0 0 8px}.mrow input{flex:1;min-width:0}.mrow button{white-space:nowrap}
 .mprev{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:6px 0 10px;background:var(--bg)}.mprev p{margin:4px 0}.mprev hr{border:0;border-top:1px solid var(--line);margin:8px 0}
 .mpdf iframe{width:100%;height:420px;border:1px solid var(--line);border-radius:10px;background:#fff}
-.qbox{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:16px;margin:10px 0 4px;text-align:center;animation:qin .18s ease-out}.qbox p{margin:6px 0 4px;font-size:17px;font-weight:600}.qbox small{color:var(--mute);font-size:13px;display:block}.qic{width:40px;height:40px;color:var(--ink)}
-@keyframes qin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.qbox{animation:none}}
+.qov{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:20px;animation:qfade .2s}
+.qbox{background:var(--card);border-radius:18px;padding:20px;width:100%;max-width:360px;text-align:center;animation:qpop .35s ease-out}
+.qic{animation:qwig .5s .3s 2}
+@keyframes qfade{from{opacity:0}to{opacity:1}}@keyframes qpop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.06);opacity:1}100%{transform:scale(1)}}@keyframes qwig{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}.qbox p{margin:6px 0 4px;font-size:17px;font-weight:600}.qbox small{color:var(--mute);font-size:13px;display:block}.qic{width:44px;height:44px;color:var(--ink)}
+@keyframes qin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.qbox,.qov,.qic{animation:none}}
 .mcode{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px 14px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:12px;padding:10px 14px;margin:0 0 14px}.mcode span{color:var(--mute);font-size:14px}.mcode b{font-size:26px;letter-spacing:.06em}.mcode small{grid-column:1/-1;color:var(--mute);font-size:13px}
 .pasos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 14px;padding:0;list-style:none;counter-reset:ps}
 .pasos li{counter-increment:ps;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:13px;line-height:1.25;color:var(--mute)}.pasos li::before{content:counter(ps)". ";font-weight:600}
@@ -574,9 +577,9 @@ function sConfirmar(){
   abrir(`<div class="shh"><h2>${cli?'¿Confirmar estado?':'¿Ingresar estado?'}</h2>${X}</div><p class="sub">${falta.length?`Falta la foto de ${pl(falta.length,'cable','cables')}. Vuelve y escanéalos para poder ${cli?'enviar':'ingresar el estado'}.`:`Revisa las ${cabs.length} fotos deslizando hacia abajo. ${cli?'Al confirmar el estado se le envía todo al encargado.':'Al ingresar el estado podrás revisarlo y dar el OK.'}`}</p>
   <div class="cfl">${cabs.map((c,k)=>{const u=rg[c.code]&&okUrl(rg[c.code].url);return `<div class="cfi"><div class="cft"><span class="num">${k+1}</span><b>${esc(c.nombre)}</b><span class="mono">${esc(c.code)}</span></div>${u?`<img src="${esc(u)}" alt="Foto de ${esc(c.nombre)}" loading="lazy">`:rg[c.code]?'<div class="cfx" style="color:var(--ok);background:var(--okbg)">✓ Foto guardada</div>':'<div class="cfx">Falta la foto</div>'}</div>`}).join('')}</div>
   <p class="err" id="cferr"></p><div class="shf" id="cfpie"><button data-a="cerrar">Volver</button><button class="pri" data-a="calidad" ${falta.length?'disabled':''}>${cli?'Confirmar estado':'Ingresar estado'}</button></div>
-  <div class="qbox" id="qbox" hidden role="alertdialog" aria-labelledby="qtxt"><svg class="qic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="19" cy="5" r="4" fill="var(--acc)"/><path d="M19 3.4v2.2M19 7v.1" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>
+  <div class="qov" id="qbox" hidden data-a="calno"><div class="qbox" role="alertdialog" aria-modal="true" aria-labelledby="qtxt"><svg class="qic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="19" cy="5" r="4" fill="var(--acc)"/><path d="M19 3.4v2.2M19 7v.1" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>
   <p id="qtxt">¿Las fotos enviadas están en buena calidad para evaluar?</p><small>Revisa que se vea bien cada cable y su etiqueta. Si alguna salió borrosa, toca Cancelar y vuelve a sacarla.</small>
-  <div class="shf" style="margin-top:12px"><button data-a="calno">Cancelar</button><button class="pri" data-a="confirmar">Aceptar</button></div></div>`,cli?'Confirmar estado':'Ingresar estado');
+  <div class="shf" style="margin-top:12px"><button data-a="calno">Cancelar</button><button class="pri" data-a="confirmar">Aceptar</button></div></div></div>`,cli?'Confirmar estado':'Ingresar estado');
 }
 const MAIL=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const DEST=()=>(S.cor.lista||[]).map(x=>typeof x==='string'?{m:x,p:true,d:true,f:true}:x).filter(x=>x&&MAIL.test(x.m||''));
@@ -710,7 +713,7 @@ async function procesar(file,it){
 $('#cam').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f&&S.scanIni){S.scanIni=false;return escanearInicio(f)}if(!f||!SS)return;if(SS.stage)procesarFoto(f);else if(SS.items&&SS.items[capIdx])procesar(f,SS.items[capIdx])});
 document.addEventListener('input',e=>{const t=e.target;if(S.dr&&(t.dataset.fd!==undefined||t.dataset.fc!==undefined)){if(t.dataset.fd!==undefined)S.dr.v[t.dataset.fd]=t.value;else (S.dr.c[t.dataset.fc]=S.dr.c[t.dataset.fc]||{})[t.dataset.k]=t.value;S.dr.dirty=true;const sb=$('#savebar');if(sb)sb.hidden=false;const fe=$('#ferr');if(fe)fe.textContent=''}if(t.id==='nnom')$('#nerr').textContent='';if(t.dataset.man!==undefined&&SS)SS.items[+t.dataset.man].manVal=t.value;if(t.id==='fcli'||t.type==='date'){const ce=$('#cerr');if(ce)ce.textContent=''}});
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')cerrar()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ov').hidden)cerrar();if(e.key==='Enter'&&e.target.matches&&e.target.matches('tr[data-a]'))e.target.click();if(e.key==='Enter'&&e.target.id==='pcod'){const x=$('[data-a=pentrar]');if(x)x.click()}if(e.key==='Enter'&&e.target.id==='lpass'){const x=$('[data-a=login]');if(x)x.click()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const q=$('#qbox');if(q&&!q.hidden){q.hidden=true;return}}if(e.key==='Escape'&&!$('#ov').hidden)cerrar();if(e.key==='Enter'&&e.target.matches&&e.target.matches('tr[data-a]'))e.target.click();if(e.key==='Enter'&&e.target.id==='pcod'){const x=$('[data-a=pentrar]');if(x)x.click()}if(e.key==='Enter'&&e.target.id==='lpass'){const x=$('[data-a=login]');if(x)x.click()}});
 window.addEventListener('hashchange',()=>{window.scrollTo(0,0);if(sb&&rol==='encargado'&&!cliVista()&&(portal||!S.cargado)){portal=null;S.ready=false;render();cargarTodo();return}if(portal&&cliVista()&&maqDeHash()&&maqDeHash()!==portal.maquina)portal=null;render();intentarPortal()});
 
 (()=>{let drag=null;
@@ -778,8 +781,8 @@ document.addEventListener('click',async e=>{
     cerrar();const okp=await put('prestamos',id,{id,maquina:m.code,cliente:cli,entrega:en,devolucion:dv,estado:'en_uso',codigo:generarCodigo(),salida:sal,correo:mail,envios:{},creado:Date.now()});
     if(sal[m.code])await put('maquinas',m.code,{...m,foto:sal[m.code].url});if(okp){sCodigo(id);if(DEST().some(x=>x.p!==false))invocar('aviso_prestamo',{prestamo:id}).then(r=>{if(r.error)toast('Aviso por correo no enviado: '+r.error)})}break}
   case 'enviar':sConfirmar();break;
-  case 'calidad':{const q=$('#qbox'),pie=$('#cfpie');if(q){q.hidden=false;if(pie)pie.hidden=true;q.scrollIntoView({block:'center',behavior:'smooth'});const ok=q.querySelector('[data-a=confirmar]');if(ok)ok.focus()}break}
-  case 'calno':{const q=$('#qbox'),pie=$('#cfpie');if(q)q.hidden=true;if(pie)pie.hidden=false;break}
+  case 'calidad':{const q=$('#qbox');if(q){q.hidden=false;const ok=q.querySelector('[data-a=confirmar]');if(ok)ok.focus()}break}
+  case 'calno':{if(b.id==='qbox'&&e.target!==b)break;const q=$('#qbox');if(q)q.hidden=true;break}
   case 'mcod':sCorreoCod(pid);break;
   case 'mficha':cerrar();sCorreoFicha(pid);break;
   case 'mconf':{if(!CORREO)break;const ce=$('#merr2'),lbl=b.textContent;b.disabled=true;b.textContent='Enviando…';if(ce)ce.textContent='';let r;
